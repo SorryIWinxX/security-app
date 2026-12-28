@@ -6,11 +6,11 @@ import { Opening } from '../openings/opening.entity';
 import { Recruiter } from '../recruiters/recruiter.entity';
 import { InitialSchema1766620800000 } from './1766620800000-initial-schema';
 
-const LOCAL_DATABASE = 'mysql://root:root@localhost:3307/recruiting';
-
 /** DATABASE_NAME replaces the database in the URL: hosts often hand out a URL to a system one. */
 function databaseUrl(): string {
-  const url = new URL(process.env.DATABASE_URL ?? LOCAL_DATABASE);
+  // No fallback: a default would be a credential in the source code (CWE-798).
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set. Run `npm run env`.');
+  const url = new URL(process.env.DATABASE_URL);
   if (process.env.DATABASE_NAME) url.pathname = `/${process.env.DATABASE_NAME}`;
   return url.href;
 }
