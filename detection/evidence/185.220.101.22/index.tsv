@@ -1,0 +1,20 @@
+fuente	estado	http	fecha_utc	url	archivo
+RIPEstat red	OK	200	2026-12-28T20:06:44Z	https://stat.ripe.net/data/prefix-overview/data.json?resource=185.220.101.22	ripestat-prefix-overview.json
+RIPEstat whois	OK	200	2026-12-28T20:06:44Z	https://stat.ripe.net/data/whois/data.json?resource=185.220.101.22	ripestat-whois.json
+RIPEstat DNS inverso	OK	200	2026-12-28T20:06:46Z	https://stat.ripe.net/data/reverse-dns-ip/data.json?resource=185.220.101.22	ripestat-reverse-dns.json
+RIPEstat geo MaxMind	OK	200	2026-12-28T20:06:46Z	https://stat.ripe.net/data/maxmind-geo-lite/data.json?resource=185.220.101.22	ripestat-geo.json
+RIPEstat abuse	OK	200	2026-12-28T20:06:47Z	https://stat.ripe.net/data/abuse-contact-finder/data.json?resource=185.220.101.22	ripestat-abuse.json
+Shodan InternetDB	OK	200	2026-12-28T20:06:48Z	https://internetdb.shodan.io/185.220.101.22	shodan-internetdb.json
+Tor Onionoo	OK	200	2026-12-28T20:06:48Z	https://onionoo.torproject.org/details?search=185.220.101.22	tor-onionoo.json
+Tor lista de salidas	PRESENTE	200	2026-12-28T20:06:49Z	https://check.torproject.org/torbulkexitlist	tor-exit-list.json
+MISP: ET compromised	AUSENTE	200	2026-12-28T20:06:50Z	https://rules.emergingthreats.net/blockrules/compromised-ips.txt	misp-emerging-threats.json
+MISP: Feodo	AUSENTE	200	2026-12-28T20:06:50Z	https://feodotracker.abuse.ch/downloads/ipblocklist.csv	misp-feodo.json
+MISP: ci-badguys	AUSENTE	200	2026-12-28T20:06:51Z	https://cinsscore.com/list/ci-badguys.txt	misp-ci-badguys.json
+MISP: blocklist.de	AUSENTE	200	2026-12-28T20:06:52Z	https://lists.blocklist.de/lists/all.txt	misp-blocklist-de.json
+MISP: GreenSnow	AUSENTE	200	2026-12-28T20:06:57Z	https://blocklist.greensnow.co/greensnow.txt	misp-greensnow.json
+MISP: IPsum nivel 1	PRESENTE	200	2026-12-28T20:06:58Z	https://raw.githubusercontent.com/stamparm/ipsum/master/levels/1.txt	misp-ipsum-1.json
+MISP: IPsum nivel 3	AUSENTE	200	2026-12-28T20:06:58Z	https://raw.githubusercontent.com/stamparm/ipsum/master/levels/3.txt	misp-ipsum-3.json
+OTX (sin clave)	OK	200	2026-12-28T20:07:09Z	https://otx.alienvault.com/api/v1/indicators/IPv4/185.220.101.22/general	otx-general.json
+VirusTotal	PENDING	-	2026-12-28T20:07:09Z	https://www.virustotal.com/api/v3/ip_addresses/185.220.101.22	falta VT_API_KEY
+AbuseIPDB	PENDING	-	2026-12-28T20:07:09Z	https://api.abuseipdb.com/api/v2/check?ipAddress=185.220.101.22&maxAgeInDays=90	falta ABUSEIPDB_API_KEY
+Shodan	PENDING	-	2026-12-28T20:07:09Z	https://api.shodan.io/shodan/host/185.220.101.22	falta SHODAN_API_KEY
