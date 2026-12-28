@@ -1,0 +1,9 @@
+# Run from terraform/: checkov -d . --config-file .checkov.yaml
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-path:
+  # Reason: insecure on purpose; verify.sh scans it separately and expects it to fail.
+  # Date: 2026-12-28 · Owner: SorryIWinxX
+  - checkov-fixtures

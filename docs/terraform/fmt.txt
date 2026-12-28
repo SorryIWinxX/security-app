@@ -1,0 +1,3 @@
+$ tf . fmt -check -diff -recursive
+
+exit code: 0

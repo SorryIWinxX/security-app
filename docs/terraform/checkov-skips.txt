@@ -1,0 +1,9 @@
+$ grep -rn --include=*.tf checkov:skip= modules environments
+
+modules/security-baseline/cloudfront.tf:11:  # checkov:skip=CKV_AWS_86: CloudFront legacy access logs need bucket ACLs, which this module disables; the WAF logs record every request | 2026-12-28 | SorryIWinxX
+modules/security-baseline/cloudfront.tf:12:  # checkov:skip=CKV_AWS_310: single static origin in S3; a second origin only makes sense with a multi-region recovery plan | 2026-12-28 | SorryIWinxX
+modules/security-baseline/cloudfront.tf:13:  # checkov:skip=CKV_AWS_374: the WAF geo-restriction rule applies the country limit and allows audited exceptions | 2026-12-28 | SorryIWinxX
+modules/security-baseline/security_groups.tf:18:  # checkov:skip=CKV_AWS_260: the listener on port 80 only answers with a redirect to HTTPS | 2026-12-28 | SorryIWinxX
+modules/security-baseline/cloudtrail.tf:34:  # checkov:skip=CKV_AWS_252: that topic announces every delivered log file; security alerts come from the metric filters and alarms | 2026-12-28 | SorryIWinxX
+
+exit code: 0

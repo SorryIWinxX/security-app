@@ -1,0 +1,29 @@
+$ tf modules/security-baseline test -no-color
+
+tests/infrastructure.tftest.hcl... in progress
+  run "password_policy"... pass
+  run "ecs_least_privilege"... pass
+  run "kms_rotation_and_policies"... pass
+  run "s3"... pass
+  run "network"... pass
+  run "rds"... pass
+  run "rejects_a_single_az"... pass
+tests/infrastructure.tftest.hcl... tearing down
+tests/infrastructure.tftest.hcl... pass
+tests/monitoring.tftest.hcl... in progress
+  run "cloudtrail"... pass
+  run "alarms"... pass
+  run "config"... pass
+  run "guardduty_and_securityhub"... pass
+tests/monitoring.tftest.hcl... tearing down
+tests/monitoring.tftest.hcl... pass
+tests/waf.tftest.hcl... in progress
+  run "waf"... pass
+  run "home_region_outside_us_east_1"... pass
+  run "rejects_broad_geo_exceptions"... pass
+tests/waf.tftest.hcl... tearing down
+tests/waf.tftest.hcl... pass
+
+Success! 14 passed, 0 failed.
+
+exit code: 0
