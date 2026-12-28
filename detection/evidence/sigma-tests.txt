@@ -1,0 +1,69 @@
+# Salida real de detection/tests/run.sh, 2026-12-28T20:13:15Z
+$ sigma version / pip list
+pySigma                2.5.0
+pysigma-backend-splunk 3.3.0
+pySigma-backend-sqlite 2.4.0
+sigma-cli              4.2.0
+
+$ sigma check --fail-on-issues (ATT&CK v14.1)
+ATT&CK 14.1
+
+=== Summary ===
+Found 0 errors, 0 condition errors and 0 issues.
+No rule errors found.
+No condition errors found.
+No validation issues found.
+
+$ python -m unittest
+test_admin_policy_at_night (test_rules.SigmaRules.test_admin_policy_at_night) ...   aws_iam_admin_policy_attached_at_night.yml: coincide    AdministratorAccess a las 03:00 UTC (hora ficticia)
+  aws_iam_admin_policy_attached_at_night.yml: coincide    límite inferior 00:00:00
+  aws_iam_admin_policy_attached_at_night.yml: coincide    último segundo 05:59:59
+  aws_iam_admin_policy_attached_at_night.yml: no coincide 06:00:00 queda fuera
+  aws_iam_admin_policy_attached_at_night.yml: no coincide mismo cambio a las 15:00
+  aws_iam_admin_policy_attached_at_night.yml: no coincide política de solo lectura de noche
+  aws_iam_admin_policy_attached_at_night.yml: no coincide administrador adjuntado a un rol, no a un usuario
+  aws_iam_admin_policy_attached_at_night.yml: no coincide intento denegado: la política no quedó adjunta
+ok
+test_delete_trail (test_rules.SigmaRules.test_delete_trail) ...   aws_cloudtrail_delete_trail_attempt.yml: coincide    incidente: bloqueado por SCP
+  aws_cloudtrail_delete_trail_attempt.yml: coincide    borrado aceptado
+  aws_cloudtrail_delete_trail_attempt.yml: no coincide lectura del trail
+  aws_cloudtrail_delete_trail_attempt.yml: no coincide mismo nombre en otro servicio
+ok
+test_s3_mass_download (test_rules.SigmaRules.test_s3_mass_download) ...   aws_s3_mass_getobject_same_user_bucket.yml: coincide    incidente: 387 objetos en 8 minutos
+  aws_s3_mass_getobject_same_user_bucket.yml: coincide    101 objetos en 5 minutos
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide 100 objetos exactos: el umbral es más de 100
+  aws_s3_mass_getobject_same_user_bucket.yml: coincide    ráfaga que cruza el minuto 5 del reloj
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide 200 objetos repartidos en una hora
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide dos usuarios con 60 cada uno
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide un usuario con 60 en cada uno de dos buckets
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide 150 lecturas denegadas
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide 150 lecturas de una sesión de rol
+  aws_s3_mass_getobject_same_user_bucket.yml: no coincide 150 PutObject
+ok
+test_splunk_backend_loses_the_hour (test_rules.SigmaRules.test_splunk_backend_loses_the_hour)
+Límite conocido: si esta prueba falla, Splunk ya admite "hour" y sobra la consulta manual. ... ok
+test_sql_injection (test_rules.SigmaRules.test_sql_injection) ...   app_sql_injection_query_parameters.yml: coincide    UNION SELECT
+  app_sql_injection_query_parameters.yml: coincide    UNION ALL SELECT codificado
+  app_sql_injection_query_parameters.yml: coincide    UNION con comentarios
+  app_sql_injection_query_parameters.yml: coincide    tautología con comillas
+  app_sql_injection_query_parameters.yml: coincide    tautología codificada
+  app_sql_injection_query_parameters.yml: coincide    tautología numérica
+  app_sql_injection_query_parameters.yml: coincide    ciega por tiempo
+  app_sql_injection_query_parameters.yml: coincide    ciega por tiempo con pg_sleep
+  app_sql_injection_query_parameters.yml: coincide    consulta apilada
+  app_sql_injection_query_parameters.yml: coincide    lectura del esquema
+  app_sql_injection_query_parameters.yml: coincide    comilla y comentario
+  app_sql_injection_query_parameters.yml: coincide    falso positivo conocido: texto con union select
+  app_sql_injection_query_parameters.yml: no coincide parámetros normales
+  app_sql_injection_query_parameters.yml: no coincide apellido con apóstrofo
+  app_sql_injection_query_parameters.yml: no coincide palabras or y and
+  app_sql_injection_query_parameters.yml: no coincide palabras union y select separadas
+  app_sql_injection_query_parameters.yml: no coincide texto con update
+  app_sql_injection_query_parameters.yml: no coincide palabra que contiene sleep
+  app_sql_injection_query_parameters.yml: no coincide sin consulta
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.200s
+
+OK

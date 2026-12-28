@@ -1,0 +1,4 @@
+{"case":"incidente: bloqueado por SCP","expect":true,"event":{"eventTime":"2000-01-01T04:45:00Z","eventSource":"cloudtrail.amazonaws.com","eventName":"DeleteTrail","errorCode":"AccessDenied","errorMessage":"explicit deny in a service control policy"}}
+{"case":"borrado aceptado","expect":true,"event":{"eventTime":"2000-01-01T04:45:00Z","eventSource":"cloudtrail.amazonaws.com","eventName":"DeleteTrail","requestParameters":{"name":"example-trail"}}}
+{"case":"lectura del trail","expect":false,"event":{"eventTime":"2000-01-01T04:45:00Z","eventSource":"cloudtrail.amazonaws.com","eventName":"DescribeTrails"}}
+{"case":"mismo nombre en otro servicio","expect":false,"event":{"eventTime":"2000-01-01T04:45:00Z","eventSource":"example.amazonaws.com","eventName":"DeleteTrail"}}
