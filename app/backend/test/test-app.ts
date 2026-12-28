@@ -9,9 +9,6 @@ import type { CandidateProfile } from '../src/candidates/candidates.dto';
 import { configureApp } from '../src/configure-app';
 import { resetSampleData } from '../src/sample-data/reset-sample-data';
 
-const TEST_DATABASE =
-  process.env.TEST_DATABASE_URL ?? 'mysql://root:root@localhost:3307/recruiting_test';
-
 /** The real app on a real MySQL. Each Jest worker has its own database, so files run in parallel. */
 export class TestApp {
   private constructor(
@@ -20,7 +17,8 @@ export class TestApp {
   ) {}
 
   static async start(): Promise<TestApp> {
-    const url = new URL(TEST_DATABASE);
+    if (!process.env.TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL is not set.');
+    const url = new URL(process.env.TEST_DATABASE_URL);
     const name = `${url.pathname.slice(1)}_${process.env.JEST_WORKER_ID ?? '1'}`;
     url.pathname = '/';
     const connection = await createConnection(url.href);

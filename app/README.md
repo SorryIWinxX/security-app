@@ -5,11 +5,9 @@ a candidate can't be added.
 
 React + MUI, NestJS + TypeORM, MySQL.
 
-**Live app:** https://preview-yyqw--candidate-openings.amplify.app (no account needed; "Reset sample data" restores the starting data)
-
 ## Run it
 
-You need Docker, and Node.js only for its `npm` command. There is nothing to install.
+You need Docker and Node.js. The first run creates `.env` with a random database password.
 
 ```bash
 npm start          # http://localhost:3000, with the sample data loaded
@@ -71,9 +69,6 @@ The SQL lives in [`database/`](database), apart from the backend:
 [`schema.sql`](database/schema.sql) creates the tables and
 [`sample-data.sql`](database/sample-data.sql) resets the sample data. The backend runs the first
 one once, as a migration, when it starts.
-
-The live app runs on AWS Amplify ([`amplify.jsonc`](amplify.jsonc)): React as static files and
-`/api` on NestJS. Its database is TiDB Cloud, which speaks the MySQL protocol.
 
 ```mermaid
 erDiagram

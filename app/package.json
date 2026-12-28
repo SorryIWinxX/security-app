@@ -10,19 +10,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "docker compose up --build",
+    "env": "node scripts/ensure-env.mjs",
+    "start": "npm run env && docker compose up --build",
     "seed": "docker compose exec app node dist/scripts/seed.js",
-    "test": "docker compose run --rm --build tests",
+    "test": "npm run env && docker compose run --rm --build tests",
     "case8": "docker compose exec app node dist/scripts/case8.js",
-    "dev:db": "docker compose up -d --wait db",
+    "dev:db": "npm run env && docker compose up -d --wait db",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
     "test:unit": "npm run test:unit -w backend",
     "test:integration": "npm run test:integration -w backend",
     "lint": "eslint . --max-warnings 0",
-    "build": "npm run build -w backend && npm run build -w frontend",
-    "build:amplify": "npx -y @aws-amplifygen3/adapter-nodejs@1.0.1 build --entrypoint backend/dist/main.js --route /api --static-dir frontend/dist && npm run copy:swagger",
-    "copy:swagger": "cp node_modules/swagger-ui-dist/swagger-ui.css node_modules/swagger-ui-dist/swagger-ui-bundle.js node_modules/swagger-ui-dist/swagger-ui-standalone-preset.js node_modules/swagger-ui-dist/favicon-16x16.png node_modules/swagger-ui-dist/favicon-32x32.png .amplify/compute/default/app/node_modules/swagger-ui-dist/"
+    "build": "npm run build -w backend && npm run build -w frontend"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
