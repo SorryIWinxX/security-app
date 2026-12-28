@@ -1,6 +1,6 @@
 # Resumen para la Dirección General
 
-**Qué pasó.** Una persona ajena a FleetSec entró en nuestros sistemas con la cuenta de un usuario. En 22 minutos consiguió control total y copió información de conductores. Todo indica que la sacó de la empresa. También intentó borrar los registros de su actividad, pero no lo logró: conservamos las pruebas.
+**Qué pasó.** Una persona ajena a FleetSec entró en nuestros sistemas con la cuenta de un usuario. En 22 minutos consiguió control total y poco después copió información de conductores. Todo indica que la sacó de la empresa. También intentó borrar los registros de su actividad, pero no lo logró: conservamos las pruebas.
 
 **Cuánto duró.** Dos horas. El sistema de vigilancia señaló el inicio del ataque, pero la alerta tardó dos horas en llegar al equipo.
 
