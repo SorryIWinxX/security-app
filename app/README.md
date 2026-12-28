@@ -7,11 +7,20 @@ React + MUI, NestJS + TypeORM, MySQL.
 
 ## Run it
 
-You need Docker and Node.js. The first run creates `.env` with a random database password.
+You need Docker and Node.js. The first run creates `.env` with random secrets, and later
+runs add the ones an older `.env` lacks.
 
 ```bash
-npm start          # http://localhost:3000, with the sample data loaded
+npm start            # http://localhost:3000, with the sample data loaded
+npm run demo:users   # in another terminal: the emails and passwords to log in
 ```
+
+| Account            | Role        | Can                                        |
+| ------------------ | ----------- | ------------------------------------------ |
+| `dana@example.com` | `admin`     | everything, and reset the sample data      |
+| `omar@example.com` | `recruiter` | search, edit, add, present and withdraw    |
+
+The passwords exist only in your `.env`. After changing one there, start again to apply it.
 
 With the app running, in another terminal:
 
@@ -22,10 +31,18 @@ npm run case8      # case 8: two recruiters present Peter Vale at the same time
 ```
 
 `npm run case8` resets the sample data first. Data is kept in a Docker volume, so it survives a
-restart. The **Reset sample data** button does the same as `npm run seed`.
+restart. The **Reset sample data** button, which only an admin sees, does the same as
+`npm run seed`. Accounts survive a reset.
 
-The API is documented at `/api/docs` (Swagger UI) and `/api/docs-json` (OpenAPI). The rules can
-be tried there without the screen.
+The API is documented at `/api/docs` (Swagger UI) and `/api/docs-json` (OpenAPI). To try the
+rules there, call `POST /api/auth/login` and paste the `accessToken` in **Authorize**. From a
+terminal:
+
+```bash
+curl -s localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"omar@example.com","password":"<from npm run demo:users>"}'
+curl -s localhost:3000/api/auth/me -H 'Authorization: Bearer <accessToken>'
+```
 
 <details>
 <summary>Develop without rebuilding the image</summary>
@@ -63,12 +80,28 @@ for each other. Without the lock, the concurrency tests fail.
 and opening. MySQL has no partial indexes, so it uses a generated column that is `NULL` for
 withdrawn applications.
 
+## Security
+
+The reasons are in [ADR 0005](../docs/adr/0005-autenticacion-jwt.md).
+
+- **Every `/api` route needs a token,** except the login and `GET /api/health`. One global guard
+  denies by default, and a test checks every route in the OpenAPI document.
+- **The token only says which account it is.** It lasts 30 minutes. The role is read from the
+  database on each request, so a change applies at once.
+- **Failed logins are limited** to 5 per account and 20 per address every 15 minutes, then `429`
+  with `Retry-After`. Behind a proxy, set `TRUST_PROXY_HOPS`; without it `X-Forwarded-For` is
+  ignored.
+- **Logs have no personal data or secrets.**
+  [`redact.ts`](backend/src/logging/redact.ts) cleans every level. It works by pattern, so it
+  does not recognise a person's name.
+
 ## Database
 
 The SQL lives in [`database/`](database), apart from the backend:
 [`schema.sql`](database/schema.sql) creates the tables and
+[`users.sql`](database/users.sql) adds the accounts, and
 [`sample-data.sql`](database/sample-data.sql) resets the sample data. The backend runs the first
-one once, as a migration, when it starts.
+two once, as migrations, when it starts.
 
 ```mermaid
 erDiagram
@@ -76,6 +109,7 @@ erDiagram
   openings ||--o{ applications : "receives"
   candidates ||--o{ applications : "has"
   recruiters |o--o{ applications : "last changed"
+  recruiters ||--o| users : "logs in as"
 
   clients {
     varchar id PK
@@ -107,6 +141,13 @@ erDiagram
     varchar id PK
     varchar name
   }
+  users {
+    varchar id PK
+    varchar email UK
+    varchar password_hash "scrypt"
+    enum role "recruiter, admin"
+    varchar recruiter_id FK "unique"
+  }
 ```
 
 A reservation is not stored. It follows from the presented applications, so withdrawing the last
@@ -124,8 +165,8 @@ one frees the candidate at once.
 - **Several reasons at once:** the screen shows one, in this order: closed opening, existing
   application, reservation, missing summary.
 - **A saved summary can be edited but not emptied,** so a presented candidate always has one.
-- **Anyone can reset the data.** That is only right for a demo.
-- **No login:** the chosen recruiter goes in a header and is recorded on each change.
+- **Only an admin can reset the data,** because it deletes everyone's work.
+- **The recruiter comes from the token** and is recorded on each change.
 
 [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) has the conventions the code follows.
 
