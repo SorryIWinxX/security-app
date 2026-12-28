@@ -3,8 +3,10 @@ import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApplicationsModule } from './applications/applications.module';
+import { AuthModule } from './auth/auth.module';
 import { CandidatesModule } from './candidates/candidates.module';
 import { databaseOptions } from './database/database-options';
+import { HealthController } from './health/health.controller';
 import { RecruitersModule } from './recruiters/recruiters.module';
 import { SampleDataModule } from './sample-data/sample-data.module';
 
@@ -16,10 +18,12 @@ import { SampleDataModule } from './sample-data/sample-data.module';
       rootPath: join(__dirname, '../../frontend/dist'),
       exclude: ['/api/{*path}'],
     }),
+    AuthModule,
     RecruitersModule,
     CandidatesModule,
     ApplicationsModule,
     SampleDataModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

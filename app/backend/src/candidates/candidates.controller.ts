@@ -5,12 +5,14 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiUnauthorizedResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
 import { Candidate } from './candidate.entity';
 import { CandidateProfile, FindCandidatesDto, UpdateSummaryDto } from './candidates.dto';
 import { CandidatesService } from './candidates.service';
 
+@ApiUnauthorizedResponse({ description: 'The token is missing, expired or not valid.' })
 @Controller('candidates')
 export class CandidatesController {
   constructor(private readonly candidates: CandidatesService) {}

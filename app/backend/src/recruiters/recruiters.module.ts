@@ -6,6 +6,5 @@ import { RecruitersController } from './recruiters.controller';
 @Module({
   imports: [TypeOrmModule.forFeature([Recruiter])],
   controllers: [RecruitersController],
-  exports: [TypeOrmModule],
 })
 export class RecruitersModule {}

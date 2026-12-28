@@ -19,6 +19,10 @@ services:
     build: .
     environment:
       DATABASE_URL: "mysql://root:${MYSQL_ROOT_PASSWORD:?run npm run env}@db:3306/recruiting"
+      JWT_SECRET: ${JWT_SECRET:?run npm run env}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      DEMO_RECRUITER_PASSWORD: ${DEMO_RECRUITER_PASSWORD:-}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
     ports: ["127.0.0.1:3000:3000"]
     depends_on:
       db: { condition: service_healthy }

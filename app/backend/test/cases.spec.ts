@@ -42,7 +42,7 @@ describe('cases from the brief', () => {
     const id = idOf(await app.add('k3', 'o4').expect(201));
     const blocked = await app.present(id).expect(409);
     expect(blocked.body).toMatchObject({ code: 'SUMMARY_MISSING' });
-    await app.http.patch('/api/candidates/k3/summary').send({ summary: 'Fixes servers.' }).expect(200);
+    await app.as().patch('/api/candidates/k3/summary').send({ summary: 'Fixes servers.' }).expect(200);
     await app.present(id).expect(200);
   });
 
@@ -82,18 +82,20 @@ describe('other rules on the server', () => {
     await app.withdraw('a3').expect(409);
   });
 
-  it('rejects a write without a known recruiter', async () => {
-    await app.add('k1', 'o1', 'nobody').expect(400);
-    await app.http.post('/api/applications/a4/present').expect(400);
+  it('takes the recruiter from the token and ignores the old X-Recruiter-Id header', async () => {
+    await app.as('r2').post('/api/applications/a4/present').set('X-Recruiter-Id', 'r1').expect(200);
+    const { applications } = await app.profile('k6');
+    expect(applications.find(({ id }) => id === 'a4')?.updatedBy).toMatchObject({ name: 'Omar' });
+    await app.anonymous.post('/api/applications/a5/present').set('X-Recruiter-Id', 'r1').expect(401);
   });
 
   it('rejects unknown ids and an empty summary', async () => {
     await app.add('nobody', 'o1').expect(404);
     await app.add('k1', 'nothing').expect(404);
     await app.present('nothing').expect(404);
-    await app.http.get('/api/candidates?id=nobody').expect(404);
-    await app.http.get('/api/candidates?id=').expect(400);
-    await app.http.patch('/api/candidates/k1/summary').send({ summary: '  ' }).expect(400);
+    await app.as().get('/api/candidates?id=nobody').expect(404);
+    await app.as().get('/api/candidates?id=').expect(400);
+    await app.as().patch('/api/candidates/k1/summary').send({ summary: '  ' }).expect(400);
   });
 });
 
@@ -104,7 +106,7 @@ describe('candidate search', () => {
     ['%', []],
     ['', ['Carla Nube', 'Ivan Marsh', 'Lucia Ferro', 'Naledi Stone', 'Peter Vale', 'Tomas Quill']],
   ])('%j finds %j', async (search, names) => {
-    const response = await app.http.get('/api/candidates').query({ search }).expect(200);
+    const response = await app.as().get('/api/candidates').query({ search }).expect(200);
     expect((response.body as { name: string }[]).map(({ name }) => name)).toEqual(names);
   });
 });
