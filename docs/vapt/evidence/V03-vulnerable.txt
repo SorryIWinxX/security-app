@@ -1,0 +1,2 @@
+### GET /api/fetch?url=<IMDS>
+{"status":200,"body":"{\n  \"Code\": \"Success\",\n  \"Type\": \"AWS-HMAC\",\n  \"AccessKeyId\": \"AKIAFAKEFAKEFAKELAB0\",\n  \"SecretAccessKey\": \"FAKEFAKEfakeSecretKeyForTheLabOnlyDoNotUse0\",\n  \"Token\": \"FAKE-SESSION-TOKEN-lab-only-no-sirve\",\n  \"Expiration\": \"2099-01-01T00:00:00Z\"\n}"}

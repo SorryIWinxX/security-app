@@ -1,0 +1,5 @@
+### POST /api/cv/import (XXE file:///etc/hostname)
+{"name":"866c5fc2f7a2\n"}
+
+### POST /api/cv/import (XML legitimo)
+{"name":"Ana Ruiz"}

@@ -1,0 +1,5 @@
+### GET /api/applications/a3 (de otro recruiter) como dana
+{"id":"a3","candidate_id":"k3","owner_recruiter_id":"r2","status":"presented","notes":"NOTA PRIVADA de Omar: no compartir con el cliente aun."}
+
+### GET /api/applications/a1 (propia) como dana
+{"id":"a1","candidate_id":"k1","owner_recruiter_id":"r1","status":"presented","notes":"Candidata fuerte. Pretension salarial COP 4.5M."}

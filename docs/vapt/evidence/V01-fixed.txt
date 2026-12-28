@@ -1,0 +1,5 @@
+### GET /api/candidates/search (payload UNION)
+[]
+
+### GET legitimo role=Customer support
+[{"id":"k1","name":"Lucia Ferro","role":"Customer support"},{"id":"k2","name":"Tomas Quill","role":"Customer support"}]

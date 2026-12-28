@@ -1,0 +1,11 @@
+### GET /api/files?file=../../etc/passwd
+{"message":"Ruta fuera del directorio permitido.","error":"Bad Request","statusCode":400}
+
+### GET /api/files?file=..%2f..%2fetc%2fpasswd (codificado)
+{"message":"Ruta fuera del directorio permitido.","error":"Bad Request","statusCode":400}
+
+### GET /api/files?file=lucia-ferro.txt (legitimo)
+HOJA DE VIDA (ficticia)
+Nombre: Lucia Ferro
+Rol: Customer support
+Resumen: Seis anos en soporte telefonico y chat.

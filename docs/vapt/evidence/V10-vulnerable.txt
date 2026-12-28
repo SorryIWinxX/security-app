@@ -1,0 +1,2 @@
+### POST /api/auth/login con la contrasena hardcodeada
+{"token":"[JWT-redactado]","user":{"id":"r-admin","email":"intruso@lab.local","role":"admin"}}

@@ -1,0 +1,5 @@
+### POST /api/candidates {name, access_level:admin}
+{"id":"0b58f838-02f3-4461-a551-19302bc63fdf","access_level":"admin"}
+
+### POST /api/candidates legitimo
+{"id":"95cbbef1-458c-42ab-9af4-df49307bc2c4","access_level":"candidate"}
