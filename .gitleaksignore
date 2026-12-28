@@ -1,0 +1,8 @@
+# Reason: local MySQL password "root" in the unmodified import of recruiter-app. Removed in the
+# next commit and never used outside a developer's machine (ADR 0004).
+# Date: 2026-12-28 · Owner: SorryIWinxX
+b9c68aff96759792871769947202f3b61181adef:app/backend/src/database/database-options.ts:database-url-password:9
+b9c68aff96759792871769947202f3b61181adef:app/docker-compose.yml:database-url-password:19
+b9c68aff96759792871769947202f3b61181adef:app/docker-compose.yml:database-url-password:29
+b9c68aff96759792871769947202f3b61181adef:app/docker-compose.yml:database-password-variable:5
+b9c68aff96759792871769947202f3b61181adef:app/backend/test/test-app.ts:database-url-password:13
