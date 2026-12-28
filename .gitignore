@@ -1,0 +1,19 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+.terraform/
+*.tfstate*
+*.tfplan
+
+# Editor and local agent settings
+.vscode/
+.cursor/
+.gemini/
+.agents/
+.claude/
+.todo
+AGENTS.md
+CLAUDE.md

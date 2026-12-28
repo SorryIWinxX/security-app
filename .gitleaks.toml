@@ -1,0 +1,24 @@
+title = "security-app"
+
+# AWS keys, JWTs and private keys come from the default rules.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "database-url-password"
+description = "Database URL with a literal password"
+regex = '''(?i)\b(?:mysql|mariadb|postgres(?:ql)?|mongodb(?:\+srv)?|redis)://[^\s:/@'"`]*:([^\s@'"`]+)@'''
+secretGroup = 1
+keywords = ["mysql://", "mariadb://", "postgres://", "postgresql://", "mongodb://", "mongodb+srv://", "redis://"]
+  [[rules.allowlists]]
+  description = "Interpolated variables are not secrets"
+  regexTarget = "secret"
+  regexes = ['''^\$\{.+\}$''']
+
+[[rules]]
+id = "database-password-variable"
+description = "Database password with a literal value"
+# "?" is excluded because ${VAR:?message} is a required variable; ${VAR:-default} is still caught.
+regex = '''(?i)\b(?:MYSQL|MARIADB|POSTGRES|PG|DB|DATABASE)_?(?:ROOT_)?PASS(?:WORD)?["']?[ \t]*[:=][ \t]*["']?([^\s"'$<{?][^\s"']{2,})'''
+secretGroup = 1
+keywords = ["pass"]
