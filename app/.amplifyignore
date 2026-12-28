@@ -1,0 +1,8 @@
+# Editor and agent settings: never part of a deployment.
+.agents/
+.cursor/
+.gemini/
+.vscode/
+.claude/
+AGENTS.md
+CLAUDE.md
