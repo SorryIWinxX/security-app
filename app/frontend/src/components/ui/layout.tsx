@@ -1,12 +1,12 @@
-import { Box, Button, Container, Link, MenuItem, TextField } from '@mui/material';
+import { Box, Button, Container, Link, Typography } from '@mui/material';
 import { Outlet, Link as RouterLink } from 'react-router';
 import logo from '@/assets/logo.svg';
-import { useRecruiter, useRecruiters } from '@/hooks/use-recruiter';
 import { useResetSampleData } from '@/hooks/use-sample-data';
+import { useAccount } from '@/hooks/use-session';
+import { sessionStore } from '@/services/session';
 
 export function Layout() {
-  const { recruiterId, select } = useRecruiter();
-  const { data: recruiters = [] } = useRecruiters();
+  const { data: account } = useAccount();
   const reset = useResetSampleData();
 
   return (
@@ -33,31 +33,31 @@ export function Layout() {
             <img src={logo} alt="" width={27} height={44} />
             Candidate openings
           </Link>
+          {account !== undefined && (
+            <Typography color="textSecondary">
+              {account.recruiter.name}
+              {account.role === 'admin' && ' (admin)'}
+            </Typography>
+          )}
+          {account?.role === 'admin' && (
+            <Button
+              variant="outlined"
+              loading={reset.isPending}
+              onClick={() => {
+                reset.mutate(undefined);
+              }}
+            >
+              Reset sample data
+            </Button>
+          )}
           <Button
             variant="outlined"
-            loading={reset.isPending}
             onClick={() => {
-              reset.mutate(undefined);
+              sessionStore.close();
             }}
           >
-            Reset sample data
+            Log out
           </Button>
-          <TextField
-            select
-            size="small"
-            label="Recruiter"
-            value={recruiterId}
-            onChange={(event) => {
-              select(event.target.value);
-            }}
-            sx={{ minWidth: 130, '& .MuiOutlinedInput-root': { borderRadius: 999 } }}
-          >
-            {recruiters.map(({ id, name }) => (
-              <MenuItem key={id} value={id}>
-                {name}
-              </MenuItem>
-            ))}
-          </TextField>
         </Container>
       </Box>
       <Container component="main" sx={{ pt: { xs: 3, md: 5 }, pb: 8 }}>

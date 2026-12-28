@@ -1,6 +1,7 @@
+import { sessionStore } from '@/services/session';
+
 interface RequestOptions {
   readonly body?: unknown;
-  readonly recruiterId?: string;
 }
 
 interface ErrorBody {
@@ -10,11 +11,12 @@ interface ErrorBody {
 
 /**
  * Calls the API and returns its JSON. A failed response becomes an Error whose message joins
- * the server's reason and what to do about it, ready to show.
+ * the server's reason and what to do about it, ready to show. A 401 also ends the session, which
+ * brings back the login screen.
  *
  * @param method HTTP method.
  * @param path Path after `/api`.
- * @param options Body, and the recruiter who acts.
+ * @param options Body.
  * @returns Response body, or undefined when it is empty.
  *
  * @author Daniel Fernando La Rotta Peña
@@ -24,17 +26,22 @@ interface ErrorBody {
 export async function request<T>(
   method: 'GET' | 'POST' | 'PATCH',
   path: string,
-  { body, recruiterId }: RequestOptions = {},
+  { body }: RequestOptions = {},
 ): Promise<T> {
   const headers = new Headers();
   if (body !== undefined) headers.set('Content-Type', 'application/json');
-  if (recruiterId !== undefined) headers.set('X-Recruiter-Id', recruiterId);
+  const { token } = sessionStore.get();
+  if (token !== null) headers.set('Authorization', `Bearer ${token}`);
 
   let response: Response;
   try {
     response = await fetch(`/api${path}`, { method, headers, body: JSON.stringify(body) });
   } catch {
     throw new Error('Could not reach the server. Check your connection and try again.');
+  }
+  // A late answer to an old token must not close a newer session.
+  if (response.status === 401 && token !== null && token === sessionStore.get().token) {
+    sessionStore.close(true);
   }
   if (!response.ok) throw await errorFrom(response);
   const text = await response.text();
