@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# V08 - Datos personales en logs (CWE-359 / Ley 1581). Evidencia = logs reales.
+POC_ID=V08; source "$(dirname "$0")/lib.sh"
+SVC="$TARGET"  # el nombre del servicio compose coincide con el modo
+COMPOSE="$(dirname "$0")/../docker-compose.yml"
+# Marcador en la contrasena: en vulnerable aparece en claro; en fixed se enmascara.
+MARK="SuperSecret-$$-ZZ"
+curl -s -o /dev/null -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+  --data-binary "{\"email\":\"pii-probe@example.com\",\"password\":\"$MARK\"}"
+sleep 1
+LOGS="$(docker compose -f "$COMPOSE" logs --no-log-prefix "$SVC" 2>/dev/null | grep 'intento de login')"
+# Para vulnerable, la linea con nuestro marcador; para fixed, la de pii-probe.
+LAST="$(echo "$LOGS" | grep -e "$MARK" -e 'pii-probe@example.com' -e 'p\*\*\*@example.com' | tail -1)"
+[ -z "$LAST" ] && LAST="$(echo "$LOGS" | tail -1)"
+record "Ultima linea 'intento de login' del servicio '$SVC'" "$LAST"
+if [ "$TARGET" = vulnerable ]; then
+  echo "$LOGS" | grep -q "$MARK" && pass "contrasena y correo en claro en los logs" || fail "no se encontro PII en los logs"
+else
+  echo "$LOGS" | grep -q "$MARK" && fail "la contrasena sigue en claro en los logs"
+  echo "$LAST" | grep -q '"password":"\*\*\*"' && pass "logs saneados (contrasena y correo enmascarados)" || fail "no se aplico el sanitizador"
+fi
