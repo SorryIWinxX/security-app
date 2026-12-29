@@ -32,7 +32,14 @@ export class FilesController {
     }
 
     // FIXED. Express ya decodifica %2e, pero normalizamos de nuevo por si acaso.
-    const decoded = decodeURIComponent(file);
+    // Una secuencia %xx mal formada hace lanzar a decodeURIComponent: se traduce
+    // a 400 (peticion invalida), no a un 500 sin controlar.
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(file);
+    } catch {
+      throw new BadRequestException('Parametro file mal codificado.');
+    }
     const resolved = path.resolve(CV_DIR, decoded); // rutas absolutas caen fuera de la base
     const baseReal = fs.realpathSync(CV_DIR);
     let real: string;

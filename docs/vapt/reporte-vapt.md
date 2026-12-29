@@ -6,6 +6,8 @@
 - CVSS v3.1 calculado con la fórmula oficial de FIRST por `app/scripts/compute-cvss.mjs`
   (evidencia: `evidence/00-cvss-computed.txt`). Verificación de explotación y corrección:
   `evidence/00-run-all.txt` (26/26) y `app/test/flaws.test.mjs` (26 pruebas).
+- SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST con **reglas Semgrep propias** del
+  stack es entregable del pipeline (fase 01) y se ejecuta allí, no en este reporte.
 
 ---
 
@@ -25,8 +27,8 @@ credenciales de los reclutadores y suplantar al administrador, sin dejar apenas 
 2. **Credencial en el código / sesión falsificable (V10 9.1 y V02 9.1):** hay una contraseña
    de administrador escrita en el código y los tokens de sesión se pueden falsificar; ambos
    dan control total.
-3. **Acceso a servicios internos — SSRF (V03, 8.8):** la app puede ser forzada a consultar
-   la "metadata" interna y entregar credenciales de nube.
+3. **Acceso a servicios internos — SSRF (V03, 9.8):** la app, sin necesidad de autenticación,
+   puede ser forzada a consultar la "metadata" interna y entregar credenciales de nube.
 
 **Acción inmediata recomendada:** no exponer nunca este laboratorio; en una app real,
 aplicar primero las correcciones de V01, V02 y V10 (consultas parametrizadas, verificación
@@ -40,11 +42,10 @@ en claro en logs.
 | ID  | Fallo                         | CVSS (calc.) | Severidad |
 |-----|-------------------------------|--------------|-----------|
 | V01 | SQL injection                 | 9.8          | Crítica   |
+| V03 | SSRF                          | 9.8          | Crítica   |
 | V02 | JWT alg:none                  | 9.1          | Crítica   |
 | V10 | Credencial hardcodeada        | 9.1          | Crítica   |
-| V03 | SSRF                          | 8.8          | Alta      |
 | V04 | XXE                           | 8.6          | Alta      |
-| V05 | Mass assignment               | 8.1          | Alta      |
 | V06 | Path traversal                | 7.5          | Alta      |
 | V07 | Login sin rate limit          | 7.5          | Alta      |
 | V08 | PII en logs                   | 7.5          | Alta      |
@@ -52,6 +53,7 @@ en claro en logs.
 | B02 | Open redirect                 | 6.1          | Media     |
 | B03 | CORS mal configurado          | 6.1          | Media     |
 | B01 | Stored XSS                    | 5.4          | Media     |
+| V05 | Mass assignment               | 5.3          | Media     |
 
 ---
 
@@ -88,7 +90,11 @@ en claro en logs.
   constante; rechaza `alg:none` en `src/common/jwt.ts:63` y `:68`. Prueba: V02 en `flaws.test.mjs`.
 
 ### V03 · SSRF
-- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` = **8.8** (coincide con 8.8 ref.)
+- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` = **9.8** (ref. 8.8).
+  **Diferencia explicada:** el endpoint `/api/fetch` del laboratorio responde **sin
+  autenticación**, por lo que el vector real es `PR:N` (no `PR:L`). La referencia del enunciado
+  (8.8) asume la "vista previa" como una función ya autenticada (`PR:L`). Se reporta lo
+  observado: sin privilegios previos → 9.8.
 - **OWASP 2021:** A10 Server-Side Request Forgery · **CWE-918**
 - **PoC:** `poc/v03-ssrf.sh vulnerable`
   ```bash
@@ -121,7 +127,14 @@ en claro en logs.
   todo DOCTYPE/ENTITY en `src/modules/cv.controller.ts:29` y `:37`. Prueba: V04 en `flaws.test.mjs`.
 
 ### V05 · Mass assignment
-- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N` = **8.1** (coincide con 8.1 ref.)
+- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N` = **5.3** (ref. 8.1).
+  **Diferencia explicada:** dos ajustes frente a la referencia. (1) El endpoint `POST
+  /api/candidates` responde **sin autenticación** → `PR:N`. (2) El impacto se puntúa por lo
+  **demostrado**: el atacante escribe un campo privilegiado (`access_level`) sin autorización
+  (integridad baja, `I:L`), pero en este laboratorio ese campo **no gobierna ninguna
+  autorización**, así que no hay escalada efectiva ni acceso a datos (`C:N`). En un sistema
+  donde `access_level` decidiera permisos, el impacto subiría hacia la referencia 8.1. Se
+  reporta lo observado, no el potencial.
 - **OWASP 2021:** A08 Software and Data Integrity Failures · **CWE-915**
 - **PoC:** `poc/v05-mass-assignment.sh vulnerable`
   ```bash
@@ -129,8 +142,11 @@ en claro en logs.
     -d '{"name":"Mallory","access_level":"admin"}'
   ```
   Evidencia: `evidence/V05-vulnerable.txt` (`access_level:"admin"`) y `evidence/V05-fixed.txt` (`candidate`).
-- **Impacto C/I/A:** escalada de privilegios (C/I altas). **Ley 1581:** un atacante con rol
-  elevado accede a datos personales de todos los candidatos.
+- **Impacto C/I/A:** integridad baja — escritura de un atributo privilegiado sin autorización.
+  No se demuestra escalada ni lectura de datos porque `access_level` no se consume en ninguna
+  decisión de acceso del laboratorio. **Ley 1581:** en un sistema donde ese campo gobernara
+  permisos, habilitaría acceso indebido a datos personales; aquí el riesgo es de integridad del
+  dato almacenado.
 - **Remediación:** lista blanca de campos; `access_level` se fuerza a `'candidate'` en
   `src/modules/candidates.controller.ts:53`. Prueba: V05 en `flaws.test.mjs`.
 
@@ -146,7 +162,8 @@ en claro en logs.
   archivos con posibles datos personales.
 - **Remediación:** se normaliza, se resuelve con `realpath` (symlinks) y se exige que el
   destino quede dentro del directorio; cubre rutas codificadas y absolutas en
-  `src/modules/files.controller.ts:37`, `:40`, `:44-45`. Prueba: V06 en `flaws.test.mjs`.
+  `src/modules/files.controller.ts`. Una secuencia `%xx` mal formada se traduce a **400**
+  (no a un 500 sin controlar). Prueba: V06 en `flaws.test.mjs`.
 
 ### V07 · Login sin control de intentos
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` = **7.5** (coincide con 7.5 ref.)
@@ -166,8 +183,10 @@ en claro en logs.
 - **Impacto C/I/A:** C alta (PII y secretos en logs). **Ley 1581:** tratamiento sin finalidad
   legítima y sin medidas de seguridad (art. 4 b y g); afecta a datos de candidatos.
 - **Remediación:** sanitizador central `sanitize()` aplicado a **todos** los niveles de log en
-  `src/common/logger.ts:51` y `:67` (enmascara correo, contraseña, token, cédula, teléfono).
-  Prueba: V08 en `flaws.test.mjs`.
+  `src/common/logger.ts` (`labLog`). Enmascara de dos formas: (1) por **nombre de clave**
+  (password, email, token, national_id/`nationalId`, teléfono, cédula) y (2) por **patrón dentro
+  de texto libre** —correo, teléfono, cédula/NIT y JWT incrustados en un mensaje—, que es el
+  caso que antes se escapaba. Prueba: V08 en `flaws.test.mjs`.
 
 ### V09 · IDOR
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` = **6.5** (coincide con 6.5 ref.)
@@ -246,7 +265,16 @@ corregidos y el flujo legítimo sigue funcionando (ver `evidence/00-run-all.txt`
 
 ## 4. Notas sobre CVSS
 
-Las puntuaciones las calcula `app/scripts/compute-cvss.mjs` con la fórmula oficial v3.1. Las
-de referencia del enunciado coinciden salvo **V10** (calculado 9.1 vs referencia 9.0): la
-diferencia (0.1) viene de evaluar alcance sin cambio y sin impacto en disponibilidad. No se
-ajustó el vector para "cuadrar" el número de referencia.
+Las puntuaciones las calcula `app/scripts/compute-cvss.mjs` con la fórmula oficial v3.1. Se
+puntúa **lo observado en el laboratorio**, no el número de referencia del enunciado; cuando
+difieren, se explica por qué (no se ajusta el vector para "cuadrar"):
+
+- **V03 (9.8 vs 8.8 ref.):** `/api/fetch` responde sin autenticación → `PR:N`. La referencia
+  asume la función ya autenticada (`PR:L`).
+- **V05 (5.3 vs 8.1 ref.):** `POST /api/candidates` responde sin autenticación (`PR:N`) y el
+  impacto demostrado es solo de integridad (`I:L`), porque `access_level` no gobierna ninguna
+  autorización en el lab (`C:N`). La referencia asume que ese campo concede privilegios.
+- **V10 (9.1 vs 9.0 ref.):** se evalúa alcance sin cambio y sin impacto en disponibilidad;
+  con esos valores la fórmula da 9.1 (diferencia de 0.1 por criterio de alcance/redondeo).
+
+Las demás coinciden con la referencia.
