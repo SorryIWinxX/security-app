@@ -56,5 +56,5 @@ for row in "${POCS[@]}"; do
 done
 
 echo
-echo "Resultado: $good/$total verificaciones OK. Evidencia en: $EVIDENCE_DIR"
+echo "Resultado: $good/$total verificaciones OK. Evidencia en: ${EVIDENCE_DIR#"$REPO_ROOT"/}"
 [ "$good" = "$total" ]

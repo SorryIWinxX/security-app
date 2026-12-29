@@ -17,5 +17,12 @@ if [ "$TARGET" = vulnerable ]; then
   echo "$LOGS" | grep -q "$MARK" && pass "contrasena y correo en claro en los logs" || fail "no se encontro PII en los logs"
 else
   echo "$LOGS" | grep -q "$MARK" && fail "la contrasena sigue en claro en los logs"
+  # PII en texto libre y nationalId, contra el sanitizador compilado del contenedor.
+  FREE="$(docker compose -f "$COMPOSE" exec -T "$SVC" node -e '
+    const { sanitize } = require("/app/dist/common/logger.js");
+    console.log(JSON.stringify(sanitize({ nota: "escribir a ana.ruiz@example.com o al 3001234567", nationalId: "1090123456", ok: "texto normal" })));')"
+  record "sanitize() con texto libre y nationalId" "$FREE"
+  echo "$FREE" | grep -q 'ana.ruiz@\|3001234567\|1090123456' && fail "PII en texto libre sin enmascarar"
+  echo "$FREE" | grep -q '"ok":"texto normal"' || fail "el sanitizador altera texto sin PII"
   echo "$LAST" | grep -q '"password":"\*\*\*"' && pass "logs saneados (contrasena y correo enmascarados)" || fail "no se aplico el sanitizador"
 fi

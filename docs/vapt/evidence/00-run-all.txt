@@ -16,4 +16,4 @@ B01   | Stored XSS             | OK explota   | OK bloquea
 B02   | Open redirect          | OK explota   | OK bloquea
 B03   | CORS mal configurado   | OK explota   | OK bloquea
 
-Resultado: 26/26 verificaciones OK. Evidencia en: /Users/daniel/security/.claude/worktrees/agent-af380f9fbe57f28c4/docs/vapt/evidence
+Resultado: 26/26 verificaciones OK. Evidencia en: docs/vapt/evidence

@@ -7,7 +7,7 @@
   (evidencia: `evidence/00-cvss-computed.txt`). Verificación de explotación y corrección:
   `evidence/00-run-all.txt` (26/26) y `app/test/flaws.test.mjs` (26 pruebas).
 - SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST con **reglas Semgrep propias** del
-  stack es entregable del pipeline (fase 01) y se ejecuta allí, no en este reporte.
+  stack queda pendiente: se entregará con el pipeline (fase 01).
 
 ---
 
@@ -107,7 +107,8 @@ en claro en logs.
 - **Remediación:** `safeFetch` valida esquema, resuelve el host y comprueba **todas** las IPs
   (cubre notaciones decimal/hex/octal vía getaddrinfo), bloquea rangos privados/loopback/
   link-local/IPv6 (`src/common/ssrf-guard.ts:7`), **fija la IP** en el socket para evitar DNS
-  rebinding (`:85`) y revalida cada redirección (`:55`). Prueba: V03 en `flaws.test.mjs`.
+  rebinding (`:88`) y revalida cada redirección (`:57`). Prueba: V03 en `flaws.test.mjs`;
+  su flujo legítimo descarga una URL pública, así que requiere salida a internet.
 
 ### V04 · XXE
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N` = **8.6** (coincide con 8.6 ref.)

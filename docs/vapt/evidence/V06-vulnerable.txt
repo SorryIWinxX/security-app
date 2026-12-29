@@ -45,3 +45,6 @@ HOJA DE VIDA (ficticia)
 Nombre: Lucia Ferro
 Rol: Customer support
 Resumen: Seis anos en soporte telefonico y chat.
+
+### GET /api/files?file=%25zz (codificacion mal formada), codigo HTTP
+404
