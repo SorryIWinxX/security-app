@@ -1,5 +1,5 @@
 ### Codigos HTTP de los intentos (brute-victim@lab.local)
- 429 429 429 429 429 429
+ 401 401 401 401 401 429
 
 ### Contrasena encontrada
 ninguna (bloqueado)

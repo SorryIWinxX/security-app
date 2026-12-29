@@ -81,8 +81,18 @@ function requestPinned(
     path: url.pathname + url.search,
     headers: { host: url.host },
     timeout: 4000,
-    // Fija la IP ya validada: el socket NO vuelve a resolver DNS.
-    lookup: (_h, _o, cb) => cb(null, pinnedIp as any, net.isIP(pinnedIp)),
+    // Fija la IP ya validada: el socket NO vuelve a resolver DNS. El callback debe
+    // honrar la bandera `all`: con HTTPS hacia un host por nombre (p. ej. tras una
+    // redireccion) Node llama a lookup con { all: true } y espera un ARRAY; devolver
+    // un string ahi provoca "Invalid IP address: undefined".
+    lookup: (_h, options, cb) => {
+      const family = net.isIP(pinnedIp);
+      if (options && (options as { all?: boolean }).all) {
+        cb(null, [{ address: pinnedIp, family }] as any, undefined as any);
+      } else {
+        cb(null, pinnedIp as any, family);
+      }
+    },
   };
   return new Promise((resolve, reject) => {
     const req = mod.request(opts, (res) => {

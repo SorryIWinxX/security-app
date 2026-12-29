@@ -1,2 +1,2 @@
-### GET /api/candidates/23537622-61d7-4e81-847e-35296f3c5c55/card
+### GET /api/candidates/f771c499-794a-4b91-8f8c-8a5cd9843e24/card
 <!doctype html><html><body><h1>XSS</h1><div class="summary">&lt;script&gt;alert(1)&lt;/script&gt;</div></body></html>
