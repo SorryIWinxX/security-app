@@ -1,0 +1,26 @@
+title: AWS S3 Mass Download By Same IAM User From One Bucket
+id: cc9cb6ac-733a-42a2-a835-58cd50d8c6c7
+status: experimental
+description: |
+    Más de 100 GetObject correctos en 5 minutos del mismo usuario IAM sobre el mismo bucket.
+    Las sesiones de rol (AssumedRole) quedan fuera: necesitan una línea base propia.
+references:
+    - https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md
+author: FleetSec Blue Team
+date: 2026-12-28
+tags:
+    - attack.collection
+    - attack.t1530
+correlation:
+    type: event_count
+    rules:
+        - aws_s3_getobject_iam_user
+    group-by:
+        - userIdentity.arn
+        - requestParameters.bucketName
+    timespan: 5m
+    condition:
+        gt: 100
+falsepositives:
+    - Copias de seguridad, migraciones o procesos ETL que usan un usuario IAM
+level: high

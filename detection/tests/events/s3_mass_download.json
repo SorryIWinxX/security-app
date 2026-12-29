@@ -1,0 +1,12 @@
+[
+  {"case":"incidente: 387 objetos en 8 minutos","expect":true,"streams":[{"count":387,"seconds":480}]},
+  {"case":"101 objetos en 5 minutos","expect":true,"streams":[{"count":101,"seconds":290}]},
+  {"case":"100 objetos exactos: el umbral es más de 100","expect":false,"streams":[{"count":100,"seconds":290}]},
+  {"case":"ráfaga que cruza el minuto 5 del reloj","expect":true,"streams":[{"count":120,"seconds":120,"start":240}]},
+  {"case":"200 objetos repartidos en una hora","expect":false,"streams":[{"count":200,"seconds":3600}]},
+  {"case":"dos usuarios con 60 cada uno","expect":false,"streams":[{"count":60,"seconds":200},{"count":60,"seconds":200,"user":"example-user"}]},
+  {"case":"un usuario con 60 en cada uno de dos buckets","expect":false,"streams":[{"count":60,"seconds":200},{"count":60,"seconds":200,"bucket":"example-bucket"}]},
+  {"case":"150 lecturas denegadas","expect":false,"streams":[{"count":150,"seconds":200,"errorCode":"AccessDenied"}]},
+  {"case":"150 lecturas de una sesión de rol","expect":false,"streams":[{"count":150,"seconds":200,"type":"AssumedRole"}]},
+  {"case":"150 PutObject","expect":false,"streams":[{"count":150,"seconds":200,"eventName":"PutObject"}]}
+]

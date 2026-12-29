@@ -1,0 +1,25 @@
+title: AWS CloudTrail DeleteTrail Attempt
+id: 1dbd02d4-cf70-4d36-9d67-d5992c233c05
+status: experimental
+description: |
+    Detecta cualquier llamada a DeleteTrail, aceptada o denegada. No filtra por errorCode a
+    propósito: un intento bloqueado por una SCP indica igual que alguien con credenciales válidas
+    quiere borrar el rastro.
+references:
+    - https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_DeleteTrail.html
+author: FleetSec Blue Team
+date: 2026-12-28
+tags:
+    - attack.defense-evasion
+    - attack.t1562.008
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: cloudtrail.amazonaws.com
+        eventName: DeleteTrail
+    condition: selection
+falsepositives:
+    - Retiro planificado de un trail con un cambio aprobado
+level: critical

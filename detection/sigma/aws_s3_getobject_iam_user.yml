@@ -1,0 +1,28 @@
+title: AWS S3 GetObject By IAM User
+id: d2273e5f-bbf8-41dc-9a9e-50b38236697e
+name: aws_s3_getobject_iam_user
+status: experimental
+description: |
+    Evento base de aws_s3_mass_getobject_same_user_bucket.yml. No debe alertar por sí solo.
+    Requiere que CloudTrail registre eventos de datos de S3, que no vienen activados.
+references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html
+author: FleetSec Blue Team
+date: 2026-12-28
+tags:
+    - attack.collection
+    - attack.t1530
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: s3.amazonaws.com
+        eventName: GetObject
+        userIdentity.type: IAMUser
+    filter_failed:
+        errorCode|exists: true
+    condition: selection and not filter_failed
+falsepositives:
+    - Cualquier lectura normal de S3
+level: informational

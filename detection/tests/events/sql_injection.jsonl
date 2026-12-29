@@ -1,0 +1,19 @@
+{"case":"UNION SELECT","expect":true,"event":{"cs-uri-query":"id=1 UNION SELECT name,password FROM users"}}
+{"case":"UNION ALL SELECT codificado","expect":true,"event":{"cs-uri-query":"id=1%20union%20all%20select%201,2"}}
+{"case":"UNION con comentarios","expect":true,"event":{"cs-uri-query":"id=1/**/UnIoN/**/SeLeCt/**/1"}}
+{"case":"tautología con comillas","expect":true,"event":{"cs-uri-query":"user=admin' OR '1'='1"}}
+{"case":"tautología codificada","expect":true,"event":{"cs-uri-query":"user=admin%27+OR+%271%27%3D%271"}}
+{"case":"tautología numérica","expect":true,"event":{"cs-uri-query":"id=1 or 1=1"}}
+{"case":"ciega por tiempo","expect":true,"event":{"cs-uri-query":"id=1%20AND%20SLEEP(5)"}}
+{"case":"ciega por tiempo con pg_sleep","expect":true,"event":{"cs-uri-query":"id=1%3BSELECT%20pg_sleep(5)"}}
+{"case":"consulta apilada","expect":true,"event":{"cs-uri-query":"id=1; DROP TABLE drivers"}}
+{"case":"lectura del esquema","expect":true,"event":{"cs-uri-query":"t=information_schema.tables"}}
+{"case":"comilla y comentario","expect":true,"event":{"cs-uri-query":"user=admin'--"}}
+{"case":"falso positivo conocido: texto con union select","expect":true,"event":{"cs-uri-query":"q=student+union+select+committee"}}
+{"case":"parámetros normales","expect":false,"event":{"cs-uri-query":"status=open&page=2"}}
+{"case":"apellido con apóstrofo","expect":false,"event":{"cs-uri-query":"name=O%27Brien"}}
+{"case":"palabras or y and","expect":false,"event":{"cs-uri-query":"q=sales+or+marketing+and+support"}}
+{"case":"palabras union y select separadas","expect":false,"event":{"cs-uri-query":"q=credit+union&action=select"}}
+{"case":"texto con update","expect":false,"event":{"cs-uri-query":"q=update+profile"}}
+{"case":"palabra que contiene sleep","expect":false,"event":{"cs-uri-query":"q=oversleep(8)"}}
+{"case":"sin consulta","expect":false,"event":{"cs-uri-stem":"/health"}}
