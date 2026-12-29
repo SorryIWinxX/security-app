@@ -1,0 +1,7 @@
+$ checkov -d . --config-file .checkov.yaml
+
+terraform scan results:
+
+Passed checks: 331, Failed checks: 0, Skipped checks: 5
+
+exit code: 0
