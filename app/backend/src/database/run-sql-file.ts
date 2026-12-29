@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /** The `database` folder at the root of the repository, from both `src` and `dist`. */
-const DATABASE_FOLDER = join(__dirname, '../../../database');
+export const DATABASE_FOLDER = join(__dirname, '../../../database');
 
 /**
  * Runs a file of the `database` folder, one statement at a time because the driver rejects

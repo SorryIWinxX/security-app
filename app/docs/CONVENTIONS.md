@@ -17,12 +17,13 @@ an existing React codebase, extended with NestJS for the backend.
 ```text
 database/          plain SQL: schema and sample data
 backend/src/
-  <domain>/        candidates, openings, applications, recruiters, sample-data
+  <domain>/        auth, candidates, openings, applications, recruiters, sample-data
     *.controller   HTTP only: read the request, call the service
     *.service      transactions and orchestration
     *.entity       TypeORM mapping
     *.dto          validated request bodies
   database/        connection options, and migrations that run the SQL files
+  logging/         logger that removes personal data and secrets
   scripts/         command line entry points
 frontend/src/
   app/             providers, routes, theme
@@ -41,6 +42,9 @@ A domain only has the files it needs.
 - Every request body is a DTO with `class-validator`; unknown properties are rejected.
 - Any write to a candidate or their applications runs inside `withLockedCandidate`. Read what
   the decision depends on **after** taking the lock.
+- Every route needs a token. `@Public()` opens one and `@Roles()` limits one; the acting recruiter
+  comes from `@CurrentUser()`, never from the request.
+- Log with Nest's `Logger`, and identify people by id.
 - A broken rule is a `409` with `{ code, message, action, applicationIds }`.
 - The schema changes only through migrations, whose SQL lives in `database/`. Never edit a
   file that already ran somewhere: add a new one. `synchronize` stays off.
@@ -50,6 +54,7 @@ A domain only has the files it needs.
 - Flow: component → hook → service → `http.ts`. No `fetch` inside a component.
 - Component state uses `State`, `Action`, `reducer`, `defaultState` and `React.useReducer`.
   Do not use `useState`. Action types read `noun.verb`, for example `editor.open`.
+- The session lives in `services/session.ts`. A `401` closes it and brings back the login.
 - Server data belongs to React Query, never copied into a reducer. Mutations invalidate
   queries on success **and** on error, because an error often means the screen was stale.
 - Forms use React Hook Form with a Zod schema from `validations/`.

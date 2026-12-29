@@ -1,10 +1,12 @@
 import type { DataSourceOptions } from 'typeorm';
 import { Application } from '../applications/application.entity';
+import { User } from '../auth/user.entity';
 import { Candidate } from '../candidates/candidate.entity';
 import { Client } from '../openings/client.entity';
 import { Opening } from '../openings/opening.entity';
 import { Recruiter } from '../recruiters/recruiter.entity';
 import { InitialSchema1766620800000 } from './1766620800000-initial-schema';
+import { Users1798416000000 } from './1798416000000-users';
 
 /** DATABASE_NAME replaces the database in the URL: hosts often hand out a URL to a system one. */
 function databaseUrl(): string {
@@ -23,8 +25,8 @@ export function databaseOptions(): DataSourceOptions {
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     ...(process.env.DATABASE_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}),
     timezone: 'Z',
-    entities: [Recruiter, Client, Opening, Candidate, Application],
-    migrations: [InitialSchema1766620800000],
+    entities: [Recruiter, Client, Opening, Candidate, Application, User],
+    migrations: [InitialSchema1766620800000, Users1798416000000],
     migrationsRun: true,
   };
 }

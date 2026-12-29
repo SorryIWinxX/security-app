@@ -1,0 +1,14 @@
+[
+  {
+    "email": "dana@example.com",
+    "role": "admin",
+    "recruiterId": "r1",
+    "passwordVariable": "DEMO_ADMIN_PASSWORD"
+  },
+  {
+    "email": "omar@example.com",
+    "role": "recruiter",
+    "recruiterId": "r2",
+    "passwordVariable": "DEMO_RECRUITER_PASSWORD"
+  }
+]

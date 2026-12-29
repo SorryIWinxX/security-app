@@ -8,15 +8,18 @@ beforeAll(async () => {
 afterAll(() => app.stop());
 
 it('documents every endpoint and the answer of a blocked action', async () => {
-  const response = await app.http.get('/api/docs-json').expect(200);
+  const response = await app.anonymous.get('/api/docs-json').expect(200);
   const { paths } = response.body as { paths: Record<string, object> };
 
   expect(Object.keys(paths).sort()).toEqual([
     '/api/applications',
     '/api/applications/{id}/present',
     '/api/applications/{id}/withdraw',
+    '/api/auth/login',
+    '/api/auth/me',
     '/api/candidates',
     '/api/candidates/{id}/summary',
+    '/api/health',
     '/api/recruiters',
     '/api/sample-data/reset',
   ]);
@@ -31,5 +34,5 @@ it('documents every endpoint and the answer of a blocked action', async () => {
 });
 
 it('serves Swagger UI', async () => {
-  await app.http.get('/api/docs').expect(200).expect('Content-Type', /html/);
+  await app.anonymous.get('/api/docs').expect(200).expect('Content-Type', /html/);
 });

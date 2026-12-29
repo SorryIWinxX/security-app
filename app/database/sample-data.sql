@@ -1,14 +1,15 @@
--- Replaces everything with the invented people and companies from the brief.
+-- Replaces everything with the invented people and companies from the brief. Recruiters are
+-- updated and never deleted, because the accounts in `users` point to them.
 
 DELETE FROM applications;
 DELETE FROM candidates;
 DELETE FROM openings;
 DELETE FROM clients;
-DELETE FROM recruiters;
 
 INSERT INTO recruiters (id, name) VALUES
   ('r1', 'Dana'),
-  ('r2', 'Omar');
+  ('r2', 'Omar')
+AS sample ON DUPLICATE KEY UPDATE name = sample.name;
 
 INSERT INTO clients (id, name) VALUES
   ('c1', 'Example Dental'),

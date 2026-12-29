@@ -1,20 +1,30 @@
-// Creates .env with a random database password the first time. Never overwrites it.
+// Creates .env with random secrets, or adds the ones it lacks. Never changes a value it has.
 import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 const file = fileURLToPath(new URL('../.env', import.meta.url));
-const password = randomBytes(24).toString('hex');
-const local = `mysql://root:${password}@localhost:3307`;
-const lines = [
-  `MYSQL_ROOT_PASSWORD=${password}`,
-  `DATABASE_URL=${local}/recruiting`,
-  `TEST_DATABASE_URL=${local}/recruiting_test`,
+const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+const saved = parseEnv(text);
+const random = (bytes) => randomBytes(bytes).toString('hex');
+
+const root = saved.MYSQL_ROOT_PASSWORD || random(24);
+const local = `mysql://root:${encodeURIComponent(root)}@localhost:3307`;
+const wanted = [
+  ['MYSQL_ROOT_PASSWORD', root],
+  ['DATABASE_URL', `${local}/recruiting`],
+  ['TEST_DATABASE_URL', `${local}/recruiting_test`],
+  ['JWT_SECRET', random(32)],
+  ['DEMO_ADMIN_PASSWORD', random(12)],
+  ['DEMO_RECRUITER_PASSWORD', random(12)],
 ];
 
-try {
-  writeFileSync(file, `${lines.join('\n')}\n`, { flag: 'wx', mode: 0o600 });
-  console.log('Created .env with a random database password.');
-} catch (error) {
-  if (error.code !== 'EEXIST') throw error;
+// An empty value counts as missing: the last line with a name wins.
+const missing = wanted.filter(([name]) => !saved[name]);
+if (missing.length > 0) {
+  const separator = text === '' || text.endsWith('\n') ? '' : '\n';
+  const lines = missing.map(([name, value]) => `${name}=${value}\n`);
+  appendFileSync(file, separator + lines.join(''), { mode: 0o600 });
+  console.log(`Added to .env with random values: ${missing.map(([name]) => name).join(', ')}.`);
 }

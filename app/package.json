@@ -12,6 +12,7 @@
   "scripts": {
     "env": "node scripts/ensure-env.mjs",
     "start": "npm run env && docker compose up --build",
+    "demo:users": "node scripts/demo-users.mjs",
     "seed": "docker compose exec app node dist/scripts/seed.js",
     "test": "npm run env && docker compose run --rm --build tests",
     "case8": "docker compose exec app node dist/scripts/case8.js",
