@@ -1,0 +1,5 @@
+### GET /api/candidates/search (payload UNION)
+[{"id":"k1","name":"Lucia Ferro","role":"Customer support"},{"id":"k2","name":"Tomas Quill","role":"Customer support"},{"id":"r1","name":"dana@lab.local","role":"dana-password-123"},{"id":"r2","name":"omar@lab.local","role":"omar-password-456"},{"id":"r3","name":"admin@lab.local","role":"admin-root-789"}]
+
+### GET legitimo role=Customer support
+[{"id":"k1","name":"Lucia Ferro","role":"Customer support"},{"id":"k2","name":"Tomas Quill","role":"Customer support"}]

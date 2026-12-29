@@ -1,0 +1,2 @@
+### Cabeceras CORS para Origin: https://evil.example
+(ninguna)

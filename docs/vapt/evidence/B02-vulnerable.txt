@@ -1,0 +1,5 @@
+### GET /api/go?url=https://evil.example/phish -> Location, code
+https://evil.example/phish | 302
+
+### GET /api/go?url=/panel (interno)
+http://127.0.0.1:4000/panel|302

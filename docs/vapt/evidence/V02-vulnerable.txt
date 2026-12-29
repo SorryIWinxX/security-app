@@ -1,0 +1,8 @@
+### Token forjado alg:none
+[JWT-redactado]
+
+### GET /api/me con token forjado
+{"sub":"r3","role":"admin","email":"attacker@evil"}
+
+### GET /api/me con token legitimo
+{"sub":"r1","role":"recruiter","email":"dana@lab.local"}

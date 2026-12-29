@@ -1,0 +1,5 @@
+### GET /api/fetch?url=<IMDS>
+{"status":200,"body":"{\n  \"Code\": \"Success\",\n  \"Type\": \"AWS-HMAC\",\n  \"AccessKeyId\": \"AKIAFAKEFAKEFAKELAB0\",\n  \"SecretAccessKey\": \"FAKEFAKEfakeSecretKeyForTheLabOnlyDoNotUse0\",\n  \"Token\": \"FAKE-SESSION-TOKEN-lab-only-no-sirve\",\n  \"Expiration\": \"2099-01-01T00:00:00Z\"\n}"}
+
+### GET /api/fetch?url=http://1.1.1.1/ (URL publica, flujo legitimo)
+{"status":200,"body":"<!DOCTYPE html><html theme=\"light\" lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\"><head><meta c

@@ -1,0 +1,5 @@
+### POST /api/cv/import (XXE file:///etc/hostname)
+{"message":"DOCTYPE/ENTITY no permitido.","error":"Bad Request","statusCode":400}
+
+### POST /api/cv/import (XML legitimo)
+{"name":"Ana Ruiz"}

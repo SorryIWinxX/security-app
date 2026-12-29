@@ -1,0 +1,81 @@
+name: vulnerable-lab
+
+# LABORATORIO DELIBERADAMENTE VULNERABLE. Solo para pruebas locales.
+# Todo se publica unicamente en 127.0.0.1. NUNCA exponer a una red.
+
+services:
+  db:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?ejecute "npm run env" en vulnerable-lab/app}
+      MYSQL_DATABASE: lab
+    networks: [labnet]
+    volumes: ["lab-mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -uroot"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # Servicio de metadatos FALSO: objetivo del SSRF (V03). IP estatica tipo IMDS.
+  metadata:
+    build: ./metadata-service
+    networks:
+      labnet:
+        ipv4_address: 169.254.169.254
+    # Sin puertos publicados: solo alcanzable desde la red interna del lab.
+
+  seed:
+    build: ./app
+    command: node dist/seed.js
+    environment:
+      LAB_MODE: fixed
+      DATABASE_URL: "mysql://root:${MYSQL_ROOT_PASSWORD:?run npm run env}@db:3306/lab"
+      JWT_SECRET: ${JWT_SECRET:?run npm run env}
+    networks: [labnet]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  vulnerable:
+    build: ./app
+    environment:
+      LAB_MODE: vulnerable
+      HOST: 0.0.0.0
+      PORT: 4000
+      DATABASE_URL: "mysql://root:${MYSQL_ROOT_PASSWORD:?run npm run env}@db:3306/lab"
+      JWT_SECRET: ${JWT_SECRET:?run npm run env}
+      METADATA_URL: http://169.254.169.254
+    ports: ["127.0.0.1:4000:4000"]
+    networks: [labnet]
+    depends_on:
+      db: { condition: service_healthy }
+      seed: { condition: service_completed_successfully }
+
+  fixed:
+    build: ./app
+    environment:
+      LAB_MODE: fixed
+      HOST: 0.0.0.0
+      PORT: 4001
+      DATABASE_URL: "mysql://root:${MYSQL_ROOT_PASSWORD:?run npm run env}@db:3306/lab"
+      JWT_SECRET: ${JWT_SECRET:?run npm run env}
+      METADATA_URL: http://169.254.169.254
+    ports: ["127.0.0.1:4001:4001"]
+    networks: [labnet]
+    depends_on:
+      db: { condition: service_healthy }
+      seed: { condition: service_completed_successfully }
+
+networks:
+  labnet:
+    driver: bridge
+    # internal: true cortaria la salida a internet, pero tambien impide que el
+    # metadata use la IP link-local; ver ADR 0006. El aislamiento real lo da que
+    # nada se publica fuera de 127.0.0.1.
+    ipam:
+      config:
+        - subnet: 169.254.169.0/24
+
+volumes:
+  lab-mysql-data:

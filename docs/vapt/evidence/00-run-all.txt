@@ -1,0 +1,19 @@
+== Ejecutando PoC (vulnerable: explota | fixed: bloquea + flujo legitimo) ==
+
+ID    | Fallo                  | vulnerable   | fixed
+------+------------------------+--------------+-------------
+V01   | SQL injection          | OK explota   | OK bloquea
+V02   | JWT alg:none           | OK explota   | OK bloquea
+V03   | SSRF                   | OK explota   | OK bloquea
+V04   | XXE                    | OK explota   | OK bloquea
+V05   | Mass assignment        | OK explota   | OK bloquea
+V06   | Path traversal         | OK explota   | OK bloquea
+V07   | Sin rate limit         | OK explota   | OK bloquea
+V08   | PII en logs            | OK explota   | OK bloquea
+V09   | IDOR                   | OK explota   | OK bloquea
+V10   | Credencial hardcoded   | OK explota   | OK bloquea
+B01   | Stored XSS             | OK explota   | OK bloquea
+B02   | Open redirect          | OK explota   | OK bloquea
+B03   | CORS mal configurado   | OK explota   | OK bloquea
+
+Resultado: 26/26 verificaciones OK. Evidencia en: docs/vapt/evidence

@@ -1,0 +1,5 @@
+### Ultima linea 'intento de login' del servicio 'fixed'
+intento de login {"email":"p***@example.com","password":"***","ip":"********91"}
+
+### sanitize() con texto libre y nationalId
+{"nota":"escribir a a***@example.com o al ********67","nationalId":"********56","ok":"texto normal"}
