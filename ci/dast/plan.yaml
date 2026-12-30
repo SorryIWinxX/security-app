@@ -1,0 +1,110 @@
+# ZAP Automation Framework. prepare.mjs replaces the @NAME@ values and writes it in the work folder.
+env:
+  contexts:
+    - name: staging
+      urls: ["http://app:3000"]
+      includePaths: ["http://app:3000/.*"]
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # One token per role: with only one, most operations would answer 403 and nothing would be tested.
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - { description: admin, url: "http://app:3000/api/(admin|sample-data)/.*", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer @ADMIN@" }
+      - { description: company, url: "http://app:3000/api/company/.*", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer @COMPANY@" }
+      - { description: applicant, url: "http://app:3000/api/(me/.*|auth/me.*)", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer @APPLICANT@" }
+      - { description: password change, url: "http://app:3000/api/auth/password", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer @CHANGER@" }
+      - { description: account removal, url: "http://app:3000/api/me", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer @LEAVER@" }
+
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+
+  # ZAP replaces every email and password with its own when it imports the document, and these three
+  # would only get errors. They are sent as they are, and the active scan attacks them too.
+  - type: requestor
+    parameters:
+      user: ""
+    requests:
+      - url: http://app:3000/api/auth/login
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '@LOGIN_BODY@'
+        responseCode: 200
+      - url: http://app:3000/api/auth/signup
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '@SIGNUP_BODY@'
+        responseCode: 201
+      - url: http://app:3000/api/admin/companies/@TARGET@/access
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '@ACCESS_BODY@'
+
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: http://app:3000
+      context: staging
+
+  # The pages of the frontend, for the headers and the files that they load.
+  - type: spider
+    parameters:
+      context: staging
+      url: http://app:3000
+      maxDuration: 1
+
+  - type: activeScan
+    parameters:
+      context: staging
+      maxRuleDurationInMins: 1
+      maxScanDurationInMins: 6
+      threadPerHost: 8
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+
+  # These end a session, delete an account and erase the data, so they go last and without attacks.
+  - type: requestor
+    parameters:
+      user: ""
+    requests:
+      - url: http://app:3000/api/auth/password
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '@CHANGER_BODY@'
+        responseCode: 200
+      - url: http://app:3000/api/me
+        method: DELETE
+        headers: ["Content-Type: application/json"]
+        data: '@LEAVER_BODY@'
+        responseCode: 204
+      - url: http://app:3000/api/sample-data/reset
+        method: POST
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+
+  - type: export
+    parameters:
+      context: staging
+      type: har
+      source: history
+      fileName: /zap/wrk/history.har
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: zap

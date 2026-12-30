@@ -5,7 +5,7 @@ Prueba DevSecOps para el escenario FleetSec, sobre una copia de `recruiter-app` 
 ## Estado
 
 - [x] Base: app, secretos fuera del código, hooks y ADRs
-- [ ] 01 Pipeline DevSecOps
+- [ ] 01 Pipeline DevSecOps: hecho y probado en local; falta la primera corrida en GitHub
 - [ ] 02 VAPT y remediación
 - [ ] 03 Hardening AWS con Terraform
 - [ ] 04 Detección y respuesta a incidentes
@@ -29,5 +29,6 @@ pre-commit install   # Gitleaks y Conventional Commits en cada commit
 
 ## Documentos
 
+- [Pipeline de seguridad](docs/pipeline.md)
 - [Decisiones de arquitectura](docs/adr)
 - [Bitácora de uso de IA](docs/ai-log.md)

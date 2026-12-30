@@ -1,0 +1,11 @@
+# Staging: the image that was built, with an empty database that is deleted at the end.
+services:
+  app:
+    image: ${IMAGE:-security-app:ci}
+    ports: !override ["127.0.0.1:${STAGING_PORT:-3100}:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 2s
+      retries: 60
+  db:
+    ports: !reset []
