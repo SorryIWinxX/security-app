@@ -20,9 +20,12 @@ export class DeleteAccountDto {
   password!: string;
 }
 
+/** What a write returns; the screen reloads the rest. */
+export class SavedApplication extends PickType(Application, ['id', 'status']) {}
+
 class AppliedJob extends PickType(Job, ['id', 'title', 'company', 'city']) {}
 
-/** An application as the person sees it: without the recruiter who handled it. */
+/** An application as the person sees it: without what the company keeps for itself. */
 export class MyApplication extends PickType(Application, ['id', 'status', 'createdAt', 'updatedAt']) {
   @ApiProperty({ type: AppliedJob })
   readonly job!: AppliedJob;

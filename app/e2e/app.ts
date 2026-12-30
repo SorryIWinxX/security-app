@@ -8,7 +8,8 @@ const env = { ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}),
 
 export const ACCOUNTS = {
   admin: { email: 'dana@example.com', password: env.DEMO_ADMIN_PASSWORD ?? '' },
-  recruiter: { email: 'omar@example.com', password: env.DEMO_RECRUITER_PASSWORD ?? '' },
+  company: { email: 'dental@example.com', password: env.DEMO_COMPANY_PASSWORD ?? '' },
+  otherCompany: { email: 'techos@example.com', password: env.DEMO_COMPANY_PASSWORD ?? '' },
   applicant: { email: 'lucia@example.com', password: env.DEMO_CANDIDATE_PASSWORD ?? '' },
 };
 

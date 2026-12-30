@@ -20,13 +20,23 @@ export class LoginDto {
   password!: string;
 }
 
-class CredentialsDto extends PickType(LoginDto, ['email']) {
+class NewPasswordDto {
   @ApiProperty({ format: 'password', minLength: 12, maxLength: 128 })
   @MaxLength(128, { message: 'La contraseña puede tener máximo 128 caracteres.' })
   @MinLength(12, { message: 'La contraseña debe tener al menos 12 caracteres.' })
   @IsString()
   password!: string;
+}
 
+export class ChangePasswordDto extends NewPasswordDto {
+  @ApiProperty({ format: 'password', maxLength: 128 })
+  @MaxLength(128)
+  @IsNotEmpty({ message: 'Escribe tu contraseña actual.' })
+  @IsString()
+  currentPassword!: string;
+}
+
+class ConsentDto {
   @ApiProperty({ description: 'Consent to the data policy (Ley 1581). It must be true.' })
   @Equals(true, { message: 'Debes aceptar la política de tratamiento de datos.' })
   acceptsDataPolicy!: true;
@@ -34,7 +44,8 @@ class CredentialsDto extends PickType(LoginDto, ['email']) {
 
 /** It has no role on purpose: signing up always creates a candidate. */
 export class SignUpDto extends IntersectionType(
-  CredentialsDto,
+  IntersectionType(PickType(LoginDto, ['email']), NewPasswordDto),
+  ConsentDto,
   PickType(ProfileDto, ['name', 'role', 'city']),
 ) {}
 
@@ -46,4 +57,4 @@ export class Session {
   readonly expiresIn!: number;
 }
 
-export class Me extends PickType(User, ['id', 'email', 'role', 'recruiter', 'candidate']) {}
+export class Me extends PickType(User, ['id', 'email', 'role', 'company', 'candidate', 'mustChangePassword']) {}

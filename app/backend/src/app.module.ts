@@ -2,14 +2,13 @@ import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApplicationsModule } from './applications/applications.module';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
-import { CandidatesModule } from './candidates/candidates.module';
+import { CompanyAreaModule } from './company-area/company-area.module';
 import { databaseOptions } from './database/database-options';
 import { HealthController } from './health/health.controller';
 import { JobsModule } from './jobs/jobs.module';
 import { MeModule } from './me/me.module';
-import { RecruitersModule } from './recruiters/recruiters.module';
 import { SampleDataModule } from './sample-data/sample-data.module';
 
 @Module({
@@ -21,9 +20,8 @@ import { SampleDataModule } from './sample-data/sample-data.module';
       exclude: ['/api/{*path}'],
     }),
     AuthModule,
-    RecruitersModule,
-    CandidatesModule,
-    ApplicationsModule,
+    AdminModule,
+    CompanyAreaModule,
     JobsModule,
     MeModule,
     SampleDataModule,

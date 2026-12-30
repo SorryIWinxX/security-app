@@ -5,7 +5,7 @@ import { Link as RouterLink, useLocation } from 'react-router';
 import { useLogIn, useSession } from '@/hooks/use-session';
 import { type LoginFormValues, loginSchema } from '@/validations/login';
 
-/** One login for everyone: the account decides whether it opens the panel or the applicant area. */
+/** One login for everyone: the account decides which area it opens. */
 export function LoginView() {
   const { expired } = useSession();
   const { search } = useLocation();
@@ -55,6 +55,9 @@ export function LoginView() {
             <Link component={RouterLink} to={{ pathname: '/registro', search }}>
               Regístrate gratis
             </Link>
+          </Typography>
+          <Typography variant="body2" color="textSecondary">
+            Si eres una empresa, el administrador crea tu cuenta.
           </Typography>
         </Stack>
       </Paper>

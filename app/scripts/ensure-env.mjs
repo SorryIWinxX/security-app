@@ -17,7 +17,7 @@ const wanted = [
   ['TEST_DATABASE_URL', `${local}/recruiting_test`],
   ['JWT_SECRET', random(32)],
   ['DEMO_ADMIN_PASSWORD', random(12)],
-  ['DEMO_RECRUITER_PASSWORD', random(12)],
+  ['DEMO_COMPANY_PASSWORD', random(12)],
   ['DEMO_CANDIDATE_PASSWORD', random(12)],
 ];
 

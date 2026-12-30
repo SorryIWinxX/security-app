@@ -1,9 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { ConflictException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Candidate } from '../candidates/candidate.entity';
+import { isDuplicate } from '../database/is-duplicate';
 import type { Session, SignUpDto } from './auth.dto';
 import { TOKEN_SECONDS } from './jwt-options';
 import { LoginThrottle } from './login-throttle';
@@ -47,7 +48,14 @@ export class AuthService {
 
     const user = await this.users.findOne({
       where: { email },
-      select: { id: true, passwordHash: true },
+      select: {
+        id: true,
+        passwordHash: true,
+        active: true,
+        tokenVersion: true,
+        company: { id: true, active: true },
+      },
+      relations: { company: true },
     });
     const matches = await verifyPassword(password, user?.passwordHash ?? (await this.unknownUserHash));
     if (user === null || !matches) {
@@ -56,13 +64,18 @@ export class AuthService {
     }
 
     this.throttle.succeed(ip, email);
+    // Only after the right password, so it does not reveal which emails have an account.
+    if (isSuspended(user)) {
+      this.logger.warn(`Login blocked: user ${user.id} is suspended.`);
+      throw new ForbiddenException('Tu cuenta está suspendida. Comunícate con el administrador.');
+    }
     this.logger.log(`Login: user ${user.id}.`);
-    return this.sessionOf(user.id);
+    return this.sessionOf(user);
   }
 
   /**
    * Creates a candidate and the account that acts as them. The role is fixed here and the
-   * request cannot carry one, so nobody signs up as staff.
+   * request cannot carry one, so nobody signs up as an admin or a company.
    *
    * @throws 409 if the email has an account, or 429 after too many from one address. The 409 does
    * reveal that the email has one: hiding it needs email messages, which the app does not send.
@@ -75,23 +88,23 @@ export class AuthService {
     const passwordHash = await hashPassword(password);
     const candidate = { id: randomUUID(), name, role, city, summary: '' };
     try {
-      const userId = await this.dataSource.transaction(async (manager) => {
+      const user = await this.dataSource.transaction(async (manager) => {
         await manager.insert(Candidate, candidate);
-        const user = manager.create(User, {
+        const account = manager.create(User, {
           email,
           passwordHash,
           role: 'candidate',
-          recruiterId: null,
+          companyId: null,
           candidateId: candidate.id,
           consentedAt: new Date(),
         });
-        return (await manager.save(user)).id;
+        return manager.save(account);
       });
-      this.logger.log(`Sign up: user ${userId}.`);
-      return await this.sessionOf(userId);
+      this.logger.log(`Sign up: user ${user.id}.`);
+      return await this.sessionOf(user);
     } catch (error) {
       // The unique index decides, so two requests at once cannot both create it.
-      if (error instanceof QueryFailedError && 'code' in error && error.code === 'ER_DUP_ENTRY') {
+      if (isDuplicate(error)) {
         throw new ConflictException('Ese correo ya tiene una cuenta. Inicia sesión.');
       }
       throw error;
@@ -113,20 +126,43 @@ export class AuthService {
     this.throttle.succeed(ip, email);
   }
 
-  private async sessionOf(userId: string): Promise<Session> {
-    return { accessToken: await this.jwt.signAsync({ sub: userId }), expiresIn: TOKEN_SECONDS };
+  /** Saves a new password and ends the other sessions, in case someone else has one. */
+  async changePassword(user: User, current: string, next: string, ip: string): Promise<Session> {
+    await this.confirmPassword(user, current, ip);
+    if (current === next) throw new BadRequestException('Usa una contraseña distinta de la actual.');
+    await this.users.update(user.id, {
+      passwordHash: await hashPassword(next),
+      mustChangePassword: false,
+      tokenVersion: () => 'token_version + 1',
+    });
+    this.logger.log(`Password changed: user ${user.id}.`);
+    return this.sessionOf(await this.users.findOneByOrFail({ id: user.id }));
   }
 
-  /** The account behind a token, or null if the token is not valid or the account is gone. */
+  private async sessionOf({ id, tokenVersion }: User): Promise<Session> {
+    const accessToken = await this.jwt.signAsync({ sub: id, ver: tokenVersion });
+    return { accessToken, expiresIn: TOKEN_SECONDS };
+  }
+
+  /** The account behind a token, or null if the token is not valid or the account cannot be used. */
   async userOf(token: string): Promise<User | null> {
     let id: unknown;
+    let version: unknown;
     try {
-      id = (await this.jwt.verifyAsync<{ sub?: unknown }>(token)).sub;
+      ({ sub: id, ver: version } = await this.jwt.verifyAsync<{ sub?: unknown; ver?: unknown }>(token));
     } catch {
       return null;
     }
     // TypeORM ignores an undefined condition and would return the first account.
     if (typeof id !== 'string') return null;
-    return this.users.findOne({ where: { id }, relations: { recruiter: true, candidate: true } });
+    const user = await this.users.findOne({
+      where: { id },
+      relations: { company: true, candidate: true },
+    });
+    return user === null || user.tokenVersion !== version || isSuspended(user) ? null : user;
   }
+}
+
+function isSuspended({ active, company }: User): boolean {
+  return !active || company?.active === false;
 }

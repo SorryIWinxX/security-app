@@ -1,14 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Candidate } from '../candidates/candidate.entity';
-import { Recruiter } from '../recruiters/recruiter.entity';
+import { Company } from '../companies/company.entity';
 
-export const USER_ROLES = ['recruiter', 'admin', 'candidate'] as const;
+export const USER_ROLES = ['admin', 'company', 'candidate'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 /**
- * An account. An admin is a recruiter who can also reset the sample data. A candidate is a person
- * who looks for a job: the account has `candidate` instead of `recruiter`.
+ * An account. An admin manages the site, a company manages its openings, and a candidate is a
+ * person who looks for a job. Only the last two have a `company` or a `candidate`.
  */
 @Entity('users')
 export class User {
@@ -28,13 +28,13 @@ export class User {
   @Column({ type: 'enum', enum: USER_ROLES })
   role!: UserRole;
 
-  @Column({ name: 'recruiter_id', type: 'varchar', nullable: true })
-  recruiterId!: string | null;
+  @Column({ name: 'company_id', type: 'varchar', nullable: true })
+  companyId!: string | null;
 
-  @ApiProperty({ type: Recruiter, nullable: true })
-  @ManyToOne(() => Recruiter)
-  @JoinColumn({ name: 'recruiter_id' })
-  recruiter!: Recruiter | null;
+  @ApiProperty({ type: Company, nullable: true })
+  @ManyToOne(() => Company)
+  @JoinColumn({ name: 'company_id' })
+  company!: Company | null;
 
   @Column({ name: 'candidate_id', type: 'varchar', nullable: true })
   candidateId!: string | null;
@@ -44,7 +44,20 @@ export class User {
   @JoinColumn({ name: 'candidate_id' })
   candidate!: Candidate | null;
 
-  /** When the person accepted the data policy (Ley 1581). Null for staff and demo accounts. */
+  /** When the person accepted the data policy (Ley 1581). Null for other accounts and demo ones. */
   @Column({ name: 'consented_at', type: 'datetime', nullable: true })
   consentedAt!: Date | null;
+
+  /** False when an admin suspended it. A company is suspended in its own row. */
+  @Column({ type: 'boolean', default: true })
+  active!: boolean;
+
+  /** True while it has the password that an admin gave it. */
+  @ApiProperty()
+  @Column({ name: 'must_change_password', type: 'boolean', default: false })
+  mustChangePassword!: boolean;
+
+  /** Tokens carry it, so raising it ends the sessions that are open. */
+  @Column({ name: 'token_version', type: 'int', unsigned: true, default: 0 })
+  tokenVersion!: number;
 }

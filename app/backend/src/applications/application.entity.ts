@@ -8,15 +8,15 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Candidate } from '../candidates/candidate.entity';
 import { Opening } from '../openings/opening.entity';
-import { Recruiter } from '../recruiters/recruiter.entity';
 
 export const APPLICATION_STATUSES = [
-  'draft',
-  'presented',
-  'withdrawn',
   'submitted',
+  'in_process',
+  'hired',
   'rejected',
+  'withdrawn',
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
@@ -39,6 +39,10 @@ export class Application {
   @Column({ name: 'candidate_id' })
   candidateId!: string;
 
+  @ManyToOne(() => Candidate)
+  @JoinColumn({ name: 'candidate_id' })
+  candidate!: Candidate;
+
   @ApiProperty()
   @Column({ name: 'opening_id' })
   openingId!: string;
@@ -51,16 +55,6 @@ export class Application {
   @ApiProperty({ enum: APPLICATION_STATUSES })
   @Column({ type: 'enum', enum: APPLICATION_STATUSES })
   status!: ApplicationStatus;
-
-  /** Last recruiter who changed it. Null for sample data and for what the person did. */
-  @ApiProperty({ type: String, nullable: true })
-  @Column({ name: 'updated_by', type: 'varchar', nullable: true })
-  updatedById!: string | null;
-
-  @ApiProperty({ type: Recruiter, nullable: true })
-  @ManyToOne(() => Recruiter)
-  @JoinColumn({ name: 'updated_by' })
-  updatedBy!: Recruiter | null;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 6 })

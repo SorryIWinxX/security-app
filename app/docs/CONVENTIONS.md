@@ -10,14 +10,14 @@ an existing React codebase, extended with NestJS for the backend.
 2. **The server owns the rules.** The screen shows what the server decided; it never decides.
 3. **One place per rule.** Business rules live only in
    `backend/src/applications/application-rules.ts`.
-4. **Every "no" explains itself.** A blocked action carries a reason and what to do about it.
+4. **Every "no" explains itself.** A blocked action carries a reason in Spanish, ready to show.
 
 ## Structure
 
 ```text
 database/          plain SQL: schema and sample data
 backend/src/
-  <domain>/        auth, candidates, openings, applications, recruiters, sample-data
+  <domain>/        auth, admin, company-area, me, jobs, applications, sample-data
     *.controller   HTTP only: read the request, call the service
     *.service      transactions and orchestration
     *.entity       TypeORM mapping
@@ -40,12 +40,13 @@ A domain only has the files it needs.
 
 - Controller → service → TypeORM repository. Controllers hold no logic.
 - Every request body is a DTO with `class-validator`; unknown properties are rejected.
-- Any write to a candidate or their applications runs inside `withLockedCandidate`. Read what
-  the decision depends on **after** taking the lock.
-- Every route needs a token. `@Public()` opens one and `@Roles()` limits one; the acting recruiter
-  comes from `@CurrentUser()`, never from the request.
+- A change of status is one conditional `UPDATE`: the rule goes in its `WHERE`. A write that reads
+  first, such as applying, runs inside `withLockedCandidate` and reads **after** taking the lock.
+- Every route needs a token. `@Public()` opens one, and without `@Roles()` it is only for admins.
+  The acting company or candidate comes from `@CurrentCompanyId()` or `@CurrentCandidateId()`,
+  never from the request, and goes in the query: what is not theirs is a `404`.
 - Log with Nest's `Logger`, and identify people by id.
-- A broken rule is a `409` with `{ code, message, action, applicationIds }`.
+- A broken rule is a `409` with a `message`.
 - The schema changes only through migrations, whose SQL lives in `database/`. Never edit a
   file that already ran somewhere: add a new one. `synchronize` stays off.
 
@@ -65,7 +66,8 @@ A domain only has the files it needs.
 
 ## Code style
 
-- Strict TypeScript, no `any`. Code, comments and UI text are in English.
+- Strict TypeScript, no `any`. Code and comments are in English; everything a person reads on
+  the screen is in Spanish.
 - JSDoc only on the most important functions. It says why, with `@param` and `@returns`, and
   ends with:
 
@@ -79,18 +81,15 @@ A domain only has the files it needs.
 
 ## Business rules
 
-An application links one candidate to one opening: `draft` → `presented` → `withdrawn`.
+An application links one person to one opening: `submitted` → `in_process` → `hired`.
 
-1. Candidates can only be added or presented to an **open** opening.
-2. One **active** application (draft or presented) per candidate and opening. Withdrawn does
-   not count, so the candidate can be added again.
-3. A presented candidate is **reserved** for that client: no adding or presenting to another
-   client until every presented application with the first one is withdrawn.
-4. Drafts reserve nobody.
-5. Presenting needs a summary. Adding a draft does not.
-6. Withdrawing takes effect immediately.
+1. People can only apply to an **open** opening of an **active** company.
+2. One **active** application per person and opening. Rejected and withdrawn do not count.
+3. The company can reject, and the person withdraw, until it is hired, rejected or withdrawn.
+4. A company sees only who applied to it, and stops seeing who withdraws.
+5. Closing an opening does not stop the applications that it already has.
 
-They must hold when two recruiters act at the same moment.
+They must hold when two people act at the same moment.
 
 ## Before you commit
 

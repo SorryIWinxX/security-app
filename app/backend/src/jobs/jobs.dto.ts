@@ -41,9 +41,12 @@ export class FindJobsDto {
 }
 
 /** What anyone can see about an open opening. A new column stays private until it is added here. */
-export class Job extends OmitType(Opening, ['client', 'clientId', 'status', 'description']) {
+export class Job extends OmitType(Opening, ['company', 'companyId', 'status', 'description']) {
   @ApiProperty()
   readonly company!: string;
+
+  @ApiProperty()
+  readonly companyDescription!: string;
 
   @ApiProperty()
   readonly description!: string;
@@ -69,12 +72,13 @@ export class CityCount {
 }
 
 export function toJob(opening: Opening): Job {
-  const { id, title, client, city, workMode, contract, salaryMin, salaryMax, description, publishedAt } =
+  const { id, title, company, city, workMode, contract, salaryMin, salaryMax, description, publishedAt } =
     opening;
   return {
     id,
     title,
-    company: client.name,
+    company: company.name,
+    companyDescription: company.description,
     city,
     workMode,
     contract,

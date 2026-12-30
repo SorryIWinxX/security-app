@@ -1,15 +1,16 @@
 [
+  { "email": "dana@example.com", "role": "admin", "passwordVariable": "DEMO_ADMIN_PASSWORD" },
   {
-    "email": "dana@example.com",
-    "role": "admin",
-    "recruiterId": "r1",
-    "passwordVariable": "DEMO_ADMIN_PASSWORD"
+    "email": "dental@example.com",
+    "role": "company",
+    "companyId": "c1",
+    "passwordVariable": "DEMO_COMPANY_PASSWORD"
   },
   {
-    "email": "omar@example.com",
-    "role": "recruiter",
-    "recruiterId": "r2",
-    "passwordVariable": "DEMO_RECRUITER_PASSWORD"
+    "email": "techos@example.com",
+    "role": "company",
+    "companyId": "c2",
+    "passwordVariable": "DEMO_COMPANY_PASSWORD"
   },
   {
     "email": "lucia@example.com",

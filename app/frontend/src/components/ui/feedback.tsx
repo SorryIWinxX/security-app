@@ -36,7 +36,7 @@ export function FeedbackProvider({ children }: { readonly children: React.ReactN
       {children}
       <Snackbar
         open={open}
-        // An error explains what to do, so it stays until the recruiter closes it.
+        // An error explains what to do, so it stays until someone closes it.
         autoHideDuration={feedback?.severity === 'error' ? null : 4000}
         onClose={(_event, reason) => {
           if (reason !== 'clickaway') close();

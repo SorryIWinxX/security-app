@@ -45,7 +45,7 @@ export function configureApp(app: NestExpressApplication): void {
   app.enableShutdownHooks();
 
   const openApi = new DocumentBuilder()
-    .setTitle('Candidate openings')
+    .setTitle('Job board')
     .setVersion('1.0.0')
     .addBearerAuth()
     .addSecurityRequirements('bearer')

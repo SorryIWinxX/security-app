@@ -1,26 +1,22 @@
--- Replaces everything with the invented people and companies: the ones from the brief (o1 to o5,
--- k1 to k6) and more openings for the job board. Recruiters, and candidates with an account, are
--- never deleted, because `users` points to them.
+-- Replaces the openings and applications with invented ones (o1 to o12, k1 to k6). Companies and
+-- candidates with an account are never deleted, because `users` points to them.
 
 DELETE FROM applications;
 DELETE FROM candidates WHERE id NOT IN (SELECT candidate_id FROM users WHERE candidate_id IS NOT NULL);
 DELETE FROM openings;
-DELETE FROM clients;
+DELETE FROM companies WHERE id NOT IN (SELECT company_id FROM users WHERE company_id IS NOT NULL);
 
-INSERT INTO recruiters (id, name) VALUES
-  ('r1', 'Dana'),
-  ('r2', 'Omar')
-AS sample ON DUPLICATE KEY UPDATE name = sample.name;
+INSERT INTO companies (id, name, nit, city, description) VALUES
+  ('c1', 'Dental Ejemplo', '900000001-1', 'Bogotá', 'Clínica odontológica con tres sedes en Bogotá.'),
+  ('c2', 'Techos Ejemplo', '900000002-2', 'Medellín', 'Instala y repara cubiertas para hogares y bodegas.'),
+  ('c3', 'Software Ejemplo', '900000003-3', 'Bogotá', 'Desarrolla software para pequeñas empresas.'),
+  ('c4', 'Transportes Ejemplo', '900000004-4', 'Cali', 'Reparto de última milla en el Valle del Cauca.'),
+  ('c5', 'Cafés Ejemplo', '900000005-5', 'Manizales', 'Tostadora y tiendas de café de origen.'),
+  ('c6', 'Clínica Ejemplo', '900000006-6', 'Barranquilla', 'Clínica de mediana complejidad.')
+AS sample ON DUPLICATE KEY UPDATE
+  name = sample.name, nit = sample.nit, city = sample.city, description = sample.description, active = TRUE;
 
-INSERT INTO clients (id, name) VALUES
-  ('c1', 'Dental Ejemplo'),
-  ('c2', 'Techos Ejemplo'),
-  ('c3', 'Software Ejemplo'),
-  ('c4', 'Transportes Ejemplo'),
-  ('c5', 'Cafés Ejemplo'),
-  ('c6', 'Clínica Ejemplo');
-
-INSERT INTO openings (id, client_id, status, title, city, work_mode, contract, salary_min, salary_max, published_at, description) VALUES
+INSERT INTO openings (id, company_id, status, title, city, work_mode, contract, salary_min, salary_max, published_at, description) VALUES
   ('o1', 'c1', 'open', 'Agente de servicio al cliente', 'Bogotá', 'hybrid', 'indefinite', 2200000, 2800000, NOW() - INTERVAL 2 DAY,
    'Atiende a pacientes por teléfono y chat, agenda citas y resuelve dudas sobre tratamientos.\n\nRequisitos\n- Un año de experiencia en servicio al cliente.\n- Inglés intermedio.'),
   ('o2', 'c1', 'open', 'Auxiliar de oficina', 'Bogotá', 'onsite', 'fixed_term', 1700000, 1900000, NOW() - INTERVAL 6 DAY,
@@ -56,8 +52,10 @@ INSERT INTO candidates (id, name, role, summary, city) VALUES
 AS sample ON DUPLICATE KEY UPDATE name = sample.name, role = sample.role, summary = sample.summary, city = sample.city;
 
 INSERT INTO applications (id, candidate_id, opening_id, status) VALUES
-  ('a1', 'k2', 'o1', 'presented'),
-  ('a2', 'k4', 'o3', 'draft'),
+  ('a1', 'k2', 'o1', 'in_process'),
+  ('a2', 'k4', 'o3', 'submitted'),
   ('a3', 'k5', 'o4', 'withdrawn'),
-  ('a4', 'k6', 'o1', 'draft'),
-  ('a5', 'k6', 'o3', 'draft');
+  ('a4', 'k6', 'o1', 'submitted'),
+  ('a5', 'k6', 'o3', 'submitted');
+
+UPDATE users SET active = TRUE WHERE candidate_id IN ('k1', 'k2', 'k3', 'k4', 'k5', 'k6');

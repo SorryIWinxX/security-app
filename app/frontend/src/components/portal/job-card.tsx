@@ -10,7 +10,7 @@ interface Properties {
   readonly selected?: boolean;
 }
 
-/** One job in a list, with the look of a candidate's card. The whole card is a link. */
+/** One job in a list. The whole card is a link. */
 export function JobCard({ job, to, selected = false }: Properties) {
   const tone = toneOf(job.id);
   return (

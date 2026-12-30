@@ -1,14 +1,13 @@
 import { Alert, Box, Button, Chip, type ChipProps, Container, Link, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import { useMyApplications, useWithdrawMine } from '@/hooks/use-portal';
-import type { ApplicationStatus } from '@/models/candidate';
-import type { MyApplication } from '@/models/job';
+import type { ApplicationStatus, MyApplication } from '@/models/job';
 
-/** The recruiter's statuses in the applicant's words. */
+/** The company's statuses in the applicant's words. */
 const STATUS: Readonly<Record<ApplicationStatus, { label: string; color: ChipProps['color']; text: string }>> = {
-  submitted: { label: 'Enviada', color: 'info', text: 'Un reclutador la revisará.' },
-  draft: { label: 'En revisión', color: 'warning', text: 'Un reclutador está preparando tu candidatura.' },
-  presented: { label: 'Presentada', color: 'success', text: 'La empresa ya recibió tu perfil.' },
+  submitted: { label: 'Enviada', color: 'info', text: 'La empresa ya la recibió. Falta que la revise.' },
+  in_process: { label: 'En proceso', color: 'warning', text: 'La empresa sigue adelante contigo y puede escribirte.' },
+  hired: { label: 'Contratada', color: 'success', text: 'La empresa te eligió para esta vacante.' },
   rejected: { label: 'No seleccionada', color: 'default', text: 'Esta vez no continuaste en el proceso.' },
   withdrawn: { label: 'Retirada', color: 'default', text: 'Esta postulación se retiró.' },
 };
@@ -43,7 +42,7 @@ function ApplicationRow({ application }: { readonly application: MyApplication }
   const withdraw = useWithdrawMine();
   const { job, status, createdAt } = application;
   const { label, color, text } = STATUS[status];
-  const active = status !== 'withdrawn' && status !== 'rejected';
+  const active = status === 'submitted' || status === 'in_process';
 
   return (
     <Paper component="li" elevation={0} sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, p: 2.5 }}>

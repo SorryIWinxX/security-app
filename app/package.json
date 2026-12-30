@@ -15,7 +15,6 @@
     "demo:users": "node scripts/demo-users.mjs",
     "seed": "docker compose exec app node dist/scripts/seed.js",
     "test": "npm run env && docker compose run --rm --build tests",
-    "case8": "docker compose exec app node dist/scripts/case8.js",
     "dev:db": "npm run env && docker compose up -d --wait db",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",

@@ -6,6 +6,9 @@ import { type CityCount, type FindJobsDto, type Job, type JobPage, toJob } from 
 
 const PAGE_SIZE = 10;
 
+/** What anyone can see: a suspended company disappears from the board with its openings. */
+export const PUBLISHED = { status: 'open', company: { active: true } } as const;
+
 @Injectable()
 export class JobsService {
   constructor(@InjectRepository(Opening) private readonly openings: Repository<Opening>) {}
@@ -13,7 +16,7 @@ export class JobsService {
   /** Open openings that match every filter, newest first. */
   async search({ search, city, workMode, contract, page = 1 }: FindJobsDto): Promise<JobPage> {
     const filters: FindOptionsWhere<Opening> = {
-      status: 'open',
+      ...PUBLISHED,
       ...(city ? { city: contains(city) } : {}),
       ...(workMode ? { workMode } : {}),
       ...(contract ? { contract } : {}),
@@ -26,9 +29,9 @@ export class JobsService {
           : [
               { ...filters, title: text },
               { ...filters, description: text },
-              { ...filters, client: { name: text } },
+              { ...filters, company: { active: true, name: text } },
             ],
-      relations: { client: true },
+      relations: { company: true },
       order: { publishedAt: 'DESC', id: 'ASC' },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
@@ -38,8 +41,8 @@ export class JobsService {
 
   async find(id: string): Promise<Job> {
     const opening = await this.openings.findOne({
-      where: { id, status: 'open' },
-      relations: { client: true },
+      where: { id, ...PUBLISHED },
+      relations: { company: true },
     });
     // The same answer for a closed one, so nobody learns that it exists.
     if (opening === null) throw new NotFoundException('Esta vacante ya no está disponible.');
@@ -52,7 +55,8 @@ export class JobsService {
       .createQueryBuilder('opening')
       .select('opening.city', 'city')
       .addSelect('COUNT(*)', 'jobs')
-      .where("opening.status = 'open' AND opening.city <> ''")
+      .innerJoin('opening.company', 'company')
+      .where("opening.status = 'open' AND company.active AND opening.city <> ''")
       .groupBy('opening.city')
       .orderBy('jobs', 'DESC')
       .addOrderBy('city', 'ASC')
@@ -62,6 +66,6 @@ export class JobsService {
   }
 }
 
-function contains(text: string) {
+export function contains(text: string) {
   return Like(`%${text.replace(/[\\%_]/g, '\\$&')}%`);
 }

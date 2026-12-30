@@ -3,8 +3,8 @@ import { BRAND } from '@/app/brand';
 
 const SECTIONS = [
   { title: 'Qué guardamos', text: 'Tu correo, nombre, ciudad, cargo que buscas, resumen y postulaciones. La contraseña se guarda cifrada con una función de un solo sentido: nadie puede leerla.' },
-  { title: 'Para qué lo usamos', text: 'Para que los reclutadores evalúen tus postulaciones y te presenten a las empresas. No lo usamos para nada más.' },
-  { title: 'Quién lo ve', text: 'Los reclutadores de la plataforma y, cuando te presentan, la empresa de la vacante. Otros aspirantes nunca ven tus datos.' },
+  { title: 'Para qué lo usamos', text: 'Para que las empresas evalúen tus postulaciones y puedan escribirte. No lo usamos para nada más.' },
+  { title: 'Quién lo ve', text: 'Solo las empresas a las que te postulas ven tu perfil y tu correo; si retiras la postulación, dejan de verlos. El administrador ve tu nombre, correo y ciudad para gestionar las cuentas. Otros aspirantes nunca ven tus datos.' },
   { title: 'Tus derechos', text: 'La Ley 1581 de 2012 te permite conocer, actualizar y suprimir tus datos, y retirar tu autorización. Hazlo cuando quieras desde Mi perfil: puedes editarlos, descargar una copia o eliminar tu cuenta.' },
 ] as const;
 

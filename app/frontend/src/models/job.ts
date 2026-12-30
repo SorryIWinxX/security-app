@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from '@/models/candidate';
+import type { ChipProps } from '@mui/material';
 
 export type WorkMode = 'onsite' | 'hybrid' | 'remote';
 export type Contract = 'indefinite' | 'fixed_term' | 'services' | 'apprenticeship';
@@ -7,6 +7,7 @@ export interface Job {
   readonly id: string;
   readonly title: string;
   readonly company: string;
+  readonly companyDescription: string;
   readonly city: string;
   readonly workMode: WorkMode;
   readonly contract: Contract;
@@ -26,6 +27,17 @@ export interface CityCount {
   readonly city: string;
   readonly jobs: number;
 }
+
+export type ApplicationStatus = 'submitted' | 'in_process' | 'hired' | 'rejected' | 'withdrawn';
+
+/** The statuses in the company's words. */
+export const RECEIVED_STATUS: Readonly<Record<ApplicationStatus, { label: string; color: ChipProps['color'] }>> = {
+  submitted: { label: 'Sin revisar', color: 'info' },
+  in_process: { label: 'En proceso', color: 'warning' },
+  hired: { label: 'Contratada', color: 'success' },
+  rejected: { label: 'Descartada', color: 'default' },
+  withdrawn: { label: 'Retirada', color: 'default' },
+};
 
 export interface MyApplication {
   readonly id: string;

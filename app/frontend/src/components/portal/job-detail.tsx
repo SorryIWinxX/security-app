@@ -33,6 +33,14 @@ export function JobDetail({ id }: { readonly id: string }) {
       <ApplyAction job={job} />
       <Divider sx={{ my: 3 }} />
       <Typography sx={{ whiteSpace: 'pre-line', maxWidth: '65ch' }}>{job.description}</Typography>
+      {job.companyDescription !== '' && (
+        <>
+          <Typography variant="h2" sx={{ mt: 4, mb: 1 }}>
+            Sobre {job.company}
+          </Typography>
+          <Typography sx={{ whiteSpace: 'pre-line', maxWidth: '65ch' }}>{job.companyDescription}</Typography>
+        </>
+      )}
       <Typography variant="body2" color="textSecondary" sx={{ mt: 3 }}>
         {publishedText(job.publishedAt)}
       </Typography>

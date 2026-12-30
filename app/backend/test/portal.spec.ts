@@ -42,7 +42,7 @@ describe('job board', () => {
     expect(items).toHaveLength(10);
     expect(items[0]).toMatchObject({ id: 'o6', company: 'Transportes Ejemplo', city: 'Cali' });
     expect(items[0]).not.toHaveProperty('status');
-    expect(items[0]).not.toHaveProperty('client');
+    expect(items[0]).not.toHaveProperty('companyId');
     expect((await search({ page: 2 })).items).toHaveLength(1);
   });
 
@@ -80,8 +80,8 @@ describe('job board', () => {
 
 describe('sign up', () => {
   it.each<[string, object]>([
-    ['a role of staff', { userRole: 'admin' }],
-    ['an account of a recruiter', { recruiterId: 'r1' }],
+    ['another kind of account', { userRole: 'admin' }],
+    ['the account of a company', { companyId: 'c3' }],
     ['the profile of someone else', { candidateId: 'k2' }],
     ['no consent', { acceptsDataPolicy: false }],
     ['a short password', { password: 'short' }],
@@ -98,14 +98,14 @@ describe('sign up', () => {
     const response = await app.signUp({ email: 'mallory@example.com', role: 'admin' }).expect(201);
     const token = (response.body as { accessToken: string }).accessToken;
     const me = await app.withToken(token).get('/api/auth/me').expect(200);
-    expect(me.body).toMatchObject({ role: 'candidate', recruiter: null, candidate: { role: 'admin' } });
+    expect(me.body).toMatchObject({ role: 'candidate', company: null, candidate: { role: 'admin' } });
     await app.withToken(token).post('/api/sample-data/reset').expect(403);
   });
 
   it('rejects an email that has an account, and leaves no orphan profile', async () => {
     await app.signUp({ email: 'NORA@example.com', name: 'Copia' }).expect(409);
-    const found = await app.as().get('/api/candidates?search=Copia').expect(200);
-    expect(found.body).toEqual([]);
+    const found: unknown = await app.dataSource.query("SELECT id FROM candidates WHERE name = 'Copia'");
+    expect(found).toEqual([]);
   });
 
   it('creates one account when two requests arrive at once', async () => {
@@ -116,15 +116,13 @@ describe('sign up', () => {
 
 describe('what an applicant cannot do', () => {
   it.each<['get' | 'post' | 'patch', string]>([
-    ['get', '/api/candidates'],
-    ['get', '/api/candidates?id=k2'],
-    ['patch', '/api/candidates/k1/summary'],
-    ['get', '/api/recruiters'],
-    ['post', '/api/applications'],
-    ['post', '/api/applications/a2/accept'],
-    ['post', '/api/applications/a2/reject'],
-    ['post', '/api/applications/a2/present'],
-    ['post', '/api/applications/a2/withdraw'],
+    ['get', '/api/company/openings'],
+    ['get', '/api/company/openings/o1'],
+    ['post', '/api/company/openings'],
+    ['patch', '/api/company/applications/a2'],
+    ['get', '/api/admin/companies'],
+    ['get', '/api/admin/applicants'],
+    ['post', '/api/admin/companies'],
     ['post', '/api/sample-data/reset'],
   ])('%s %s', async (method, path) => {
     await app.withToken(nora)[method](path).expect(403);
@@ -140,38 +138,24 @@ describe('what an applicant cannot do', () => {
   it('choose whose profile to edit', async () => {
     const profile = { name: 'Nora', role: 'Contadora', city: 'Cali', summary: '' };
     await app.withToken(nora).put('/api/me/profile').send({ ...profile, id: 'k2' }).expect(400);
-    await app.withToken(nora).put('/api/me/profile').send(profile).expect(200);
-    expect((await app.profile('k2')).candidate.name).toBe('Tomas Quill');
-    expect((await app.profile(noraId)).candidate).toMatchObject({ id: noraId, role: 'Contadora' });
+    const saved = await app.withToken(nora).put('/api/me/profile').send(profile).expect(200);
+    expect(saved.body).toMatchObject({ id: noraId, role: 'Contadora' });
   });
 });
 
-it('keeps the applicant area away from staff', async () => {
-  await app.as('r1').get('/api/me/applications').expect(403);
-  await app.as('r2').get('/api/me/data').expect(403);
+it('keeps the applicant area away from other accounts', async () => {
+  await app.as('admin').get('/api/me/applications').expect(403);
+  await app.as('c1').get('/api/me/data').expect(403);
 });
 
 describe('applications', () => {
-  it('goes from the applicant to the client, and the applicant follows it', async () => {
-    const id = idOf(await apply(nora, 'o11').expect(201));
-    await apply(nora, 'o11').expect(409);
-    await app.present(id, 'r2').expect(409);
-    await app.as('r2').post(`/api/applications/${id}/accept`).expect(200);
-    await app.as('r2').post(`/api/applications/${id}/accept`).expect(409);
-    await app.as('r2').patch(`/api/candidates/${noraId}/summary`).send({ summary: 'Contable.' }).expect(200);
-    await app.present(id, 'r2').expect(200);
-    const [mine] = await applicationsOf(nora);
-    expect(mine).toMatchObject({ id, status: 'presented', job: { id: 'o11', company: 'Clínica Ejemplo' } });
-    expect(JSON.stringify(mine)).not.toContain('Omar');
-  });
-
   it('lets a rejected or withdrawn person apply again', async () => {
-    const first = idOf(await apply(nora, 'o8').expect(201));
-    await app.as('r2').post(`/api/applications/${first}/reject`).expect(200);
+    const first = idOf(await apply(nora, 'o1').expect(201));
+    await app.as('c1').patch(`/api/company/applications/${first}`).send({ status: 'rejected' }).expect(200);
     await app.withToken(nora).post(`/api/me/applications/${first}/withdraw`).expect(409);
-    const second = idOf(await apply(nora, 'o8').expect(201));
+    const second = idOf(await apply(nora, 'o1').expect(201));
     await app.withToken(nora).post(`/api/me/applications/${second}/withdraw`).expect(200);
-    await apply(nora, 'o8').expect(201);
+    await apply(nora, 'o1').expect(201);
   });
 
   it('does not accept a closed or unknown job', async () => {
@@ -182,6 +166,15 @@ describe('applications', () => {
   it('saves one application when the button is pressed twice', async () => {
     const both = await Promise.all([apply(nora, 'o7'), apply(nora, 'o7')]);
     expect(both.map(({ status }) => status).sort()).toEqual([201, 409]);
+  });
+
+  it('the database itself refuses a second active application', async () => {
+    const insert = `INSERT INTO applications (id, candidate_id, opening_id, status) VALUES (?, 'k4', 'o3', ?)`;
+    await app.dataSource.query(insert, ['w1', 'withdrawn']);
+    await app.dataSource.query(insert, ['w2', 'rejected']);
+    await expect(app.dataSource.query(insert, ['d2', 'submitted'])).rejects.toMatchObject({
+      code: 'ER_DUP_ENTRY',
+    });
   });
 });
 
@@ -208,14 +201,16 @@ describe('own data (Ley 1581)', () => {
     await app.withToken(token).delete('/api/me').send({ password: 'a long password' }).expect(204);
     await app.withToken(token).get('/api/auth/me').expect(401);
     await app.logIn('leaving@example.com', 'a long password').expect(401);
-    await app.as().get(`/api/candidates?id=${id}`).expect(404);
-    const left: unknown = await app.dataSource.query('SELECT id FROM applications WHERE candidate_id = ?', [id]);
+    const left: unknown = await app.dataSource.query(
+      'SELECT id FROM applications WHERE candidate_id = ? UNION SELECT id FROM candidates WHERE id = ?',
+      [id, id],
+    );
     expect(left).toEqual([]);
   });
 });
 
 it('keeps the accounts of applicants after a reset of the sample data', async () => {
-  await app.as('r1').post('/api/sample-data/reset').expect(204);
+  await app.as('admin').post('/api/sample-data/reset').expect(204);
   expect(await candidateIdOf(nora)).toBe(noraId);
   expect(await candidateIdOf(app.tokens.k1 ?? '')).toBe('k1');
 });

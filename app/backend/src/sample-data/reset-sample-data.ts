@@ -3,8 +3,8 @@ import { Candidate } from '../candidates/candidate.entity';
 import { runSqlFile } from '../database/run-sql-file';
 
 /**
- * Replaces everything with the sample data in one transaction. It locks the candidates first,
- * in the same order as any other write, so a reset cannot deadlock with a recruiter's action.
+ * Replaces the openings and applications with the sample data in one transaction. It locks the candidates first,
+ * in the same order as any other write, so a reset cannot deadlock with an applicant's action.
  *
  * @param dataSource Database to reset.
  *

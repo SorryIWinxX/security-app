@@ -7,11 +7,18 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { z } from 'zod';
 import { theme } from '@/app/theme';
+import { Applicants } from '@/components/admin/applicants';
+import { Companies } from '@/components/admin/companies';
+import { CompanyView, NewCompany } from '@/components/admin/company-form';
+import { AllOpenings } from '@/components/admin/openings';
+import { ChangePassword } from '@/components/auth/change-password';
 import { LoginView } from '@/components/auth/login';
 import { OnlyAnonymous, RequireAccount } from '@/components/auth/session-gate';
 import { SignUpView } from '@/components/auth/sign-up';
-import { CandidateList } from '@/components/candidates/list';
-import { CandidateProfileView } from '@/components/candidates/profile';
+import { OwnOpeningView } from '@/components/company/opening';
+import { EditOpening, NewOpening } from '@/components/company/opening-form';
+import { OwnOpenings } from '@/components/company/openings';
+import { CompanyProfile } from '@/components/company/profile';
 import { Jobs } from '@/components/portal/jobs';
 import { Landing } from '@/components/portal/landing';
 import { PortalLayout } from '@/components/portal/layout';
@@ -19,7 +26,6 @@ import { MyApplications } from '@/components/portal/my-applications';
 import { MyProfile } from '@/components/portal/my-profile';
 import { Privacy } from '@/components/portal/privacy';
 import { FeedbackProvider } from '@/components/ui/feedback';
-import { Layout } from '@/components/ui/layout';
 import { ResponseError } from '@/services/http';
 import { sessionStore } from '@/services/session';
 
@@ -59,15 +65,26 @@ createRoot(root).render(
                   <Route path="/ingresar" element={<LoginView />} />
                   <Route path="/registro" element={<SignUpView />} />
                 </Route>
-                <Route element={<RequireAccount area="candidate" />}>
+                <Route element={<RequireAccount />}>
+                  <Route path="/clave" element={<ChangePassword />} />
+                </Route>
+                <Route element={<RequireAccount role="candidate" />}>
                   <Route path="/mis-postulaciones" element={<MyApplications />} />
                   <Route path="/mi-perfil" element={<MyProfile />} />
                 </Route>
-              </Route>
-              <Route element={<RequireAccount area="staff" />}>
-                <Route path="/panel" element={<Layout />}>
-                  <Route index element={<CandidateList />} />
-                  <Route path="candidates/:id" element={<CandidateProfileView />} />
+                <Route element={<RequireAccount role="company" />}>
+                  <Route path="/empresa" element={<OwnOpenings />} />
+                  <Route path="/empresa/perfil" element={<CompanyProfile />} />
+                  <Route path="/empresa/vacantes/nueva" element={<NewOpening />} />
+                  <Route path="/empresa/vacantes/:id" element={<OwnOpeningView />} />
+                  <Route path="/empresa/vacantes/:id/editar" element={<EditOpening />} />
+                </Route>
+                <Route element={<RequireAccount role="admin" />}>
+                  <Route path="/admin/empresas" element={<Companies />} />
+                  <Route path="/admin/empresas/nueva" element={<NewCompany />} />
+                  <Route path="/admin/empresas/:id" element={<CompanyView />} />
+                  <Route path="/admin/vacantes" element={<AllOpenings />} />
+                  <Route path="/admin/aspirantes" element={<Applicants />} />
                 </Route>
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

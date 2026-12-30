@@ -1,11 +1,13 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
+import { statusesBefore } from '../applications/application-rules';
 import { Application, isActive } from '../applications/application.entity';
 import { User } from '../auth/user.entity';
 import { withLockedCandidate } from '../candidates/candidate-lock';
 import { Candidate } from '../candidates/candidate.entity';
 import { Opening } from '../openings/opening.entity';
-import type { MyApplication, MyData } from './me.dto';
+import { PUBLISHED } from '../jobs/jobs.service';
+import type { MyApplication, MyData, SavedApplication } from './me.dto';
 import type { ProfileDto } from './profile.dto';
 
 /** What a person does with their own data. Every method gets the candidate of the account. */
@@ -22,7 +24,7 @@ export class MeService {
   async applications(candidateId: string): Promise<MyApplication[]> {
     const applications = await this.dataSource.manager.find(Application, {
       where: { candidateId },
-      relations: { opening: { client: true } },
+      relations: { opening: { company: true } },
       order: { createdAt: 'DESC', id: 'ASC' },
     });
     return applications.map(({ id, status, createdAt, updatedAt, opening }) => ({
@@ -30,14 +32,13 @@ export class MeService {
       status,
       createdAt,
       updatedAt,
-      job: { id: opening.id, title: opening.title, company: opening.client.name, city: opening.city },
+      job: { id: opening.id, title: opening.title, company: opening.company.name, city: opening.city },
     }));
   }
 
-  /** Like a draft, it reserves nobody: a recruiter still has to accept it. */
-  apply(candidateId: string, openingId: string): Promise<Pick<Application, 'id' | 'status'>> {
+  apply(candidateId: string, openingId: string): Promise<SavedApplication> {
     return withLockedCandidate(this.dataSource, candidateId, async (manager) => {
-      const opening = await manager.findOneBy(Opening, { id: openingId, status: 'open' });
+      const opening = await manager.findOneBy(Opening, { id: openingId, ...PUBLISHED });
       if (opening === null) throw new NotFoundException('Esta vacante ya no está disponible.');
       const previous = await manager.findBy(Application, { candidateId, openingId });
       if (previous.some(isActive)) throw new ConflictException('Ya te postulaste a esta vacante.');
@@ -45,21 +46,26 @@ export class MeService {
         candidateId,
         openingId,
         status: 'submitted',
-        updatedById: null,
       });
       return { id, status };
     });
   }
 
-  withdraw(candidateId: string, id: string): Promise<Pick<Application, 'id' | 'status'>> {
-    return withLockedCandidate(this.dataSource, candidateId, async (manager) => {
-      // Someone else's application gets the same answer as one that does not exist.
-      const application = await manager.findOneBy(Application, { id, candidateId });
-      if (application === null) throw new NotFoundException('No encontramos esa postulación.');
-      if (!isActive(application)) throw new ConflictException('Esta postulación ya estaba cerrada.');
-      await manager.update(Application, id, { status: 'withdrawn', updatedById: null });
-      return { id, status: 'withdrawn' };
-    });
+  /** One conditional update: if the company decides at the same moment, only the first one counts. */
+  async withdraw(candidateId: string, id: string): Promise<SavedApplication> {
+    const { manager } = this.dataSource;
+    // Someone else's application gets the same answer as one that does not exist.
+    if (!(await manager.existsBy(Application, { id, candidateId }))) {
+      throw new NotFoundException('No encontramos esa postulación.');
+    }
+    const status = 'withdrawn';
+    const { affected } = await manager.update(
+      Application,
+      { id, candidateId, status: In(statusesBefore(status)) },
+      { status },
+    );
+    if (affected !== 1) throw new ConflictException('Este proceso ya terminó.');
+    return { id, status };
   }
 
   async data(user: User, candidateId: string): Promise<MyData> {

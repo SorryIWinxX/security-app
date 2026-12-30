@@ -10,13 +10,12 @@ import {
   ApiOperation,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { SavedApplication } from '../applications/applications.dto';
 import { CurrentCandidateId, CurrentUser, Roles } from '../auth/auth.decorators';
 import { AuthService } from '../auth/auth.service';
 import { TooManyAttemptsFilter } from '../auth/too-many-attempts';
 import { User } from '../auth/user.entity';
 import { Candidate } from '../candidates/candidate.entity';
-import { ApplyDto, DeleteAccountDto, MyApplication, MyData } from './me.dto';
+import { ApplyDto, DeleteAccountDto, MyApplication, MyData, SavedApplication } from './me.dto';
 import { MeService } from './me.service';
 import { ProfileDto } from './profile.dto';
 
@@ -60,7 +59,7 @@ export class MeController {
   @HttpCode(200)
   @ApiOkResponse({ type: SavedApplication })
   @ApiNotFoundResponse({ description: 'I have no application with that id.' })
-  @ApiConflictResponse({ description: 'It was already withdrawn or rejected.' })
+  @ApiConflictResponse({ description: 'It was already decided or withdrawn.' })
   withdraw(@CurrentCandidateId() candidateId: string, @Param('id') id: string): Promise<SavedApplication> {
     return this.me.withdraw(candidateId, id);
   }

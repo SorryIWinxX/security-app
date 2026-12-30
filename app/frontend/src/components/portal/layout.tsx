@@ -4,8 +4,10 @@ import { Outlet, Link as RouterLink, useLocation } from 'react-router';
 import { BRAND } from '@/app/brand';
 import logo from '@/assets/logo.svg';
 import { useAccount, useSession } from '@/hooks/use-session';
+import type { Role } from '@/models/account';
 import { sessionStore } from '@/services/session';
 
+/** The frame of every page: the menu depends on the account. */
 export function PortalLayout() {
   const { pathname } = useLocation();
   // The router keeps the scroll of the page before. Choosing a job is not another page: it keeps
@@ -50,21 +52,24 @@ export function PortalLayout() {
   );
 }
 
+const JOBS = { to: '/empleos', label: 'Empleos' };
+
+const LINKS: Readonly<Record<Role, readonly { to: string; label: string }[]>> = {
+  candidate: [JOBS, { to: '/mis-postulaciones', label: 'Mis postulaciones' }, { to: '/mi-perfil', label: 'Mi perfil' }],
+  company: [JOBS, { to: '/empresa', label: 'Mis vacantes' }, { to: '/empresa/perfil', label: 'Mi empresa' }],
+  admin: [
+    { to: '/admin/empresas', label: 'Empresas' },
+    { to: '/admin/vacantes', label: 'Vacantes' },
+    { to: '/admin/aspirantes', label: 'Aspirantes' },
+    { to: '/clave', label: 'Contraseña' },
+  ],
+};
+
 function Navigation() {
   const { token } = useSession();
   const { data: account } = useAccount();
-  const links =
-    token === null
-      ? [{ to: '/empleos', label: 'Empleos' }, { to: '/ingresar', label: 'Ingresar' }]
-      : account === undefined
-        ? [{ to: '/empleos', label: 'Empleos' }]
-        : account.role === 'candidate'
-          ? [
-              { to: '/empleos', label: 'Empleos' },
-              { to: '/mis-postulaciones', label: 'Mis postulaciones' },
-              { to: '/mi-perfil', label: 'Mi perfil' },
-            ]
-          : [{ to: '/empleos', label: 'Empleos' }, { to: '/panel', label: 'Panel' }];
+  const own = account === undefined || account.mustChangePassword ? [JOBS] : LINKS[account.role];
+  const links = token === null ? [JOBS, { to: '/ingresar', label: 'Ingresar' }] : own;
 
   return (
     <Box component="nav" aria-label="Principal" sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 0, sm: 1 }, '& .MuiButton-text': { px: { xs: 1, sm: 2 } } }}>

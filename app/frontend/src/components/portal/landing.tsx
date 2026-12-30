@@ -8,7 +8,7 @@ import { useSession } from '@/hooks/use-session';
 const STEPS = [
   { title: 'Crea tu perfil', text: 'Cuenta qué cargo buscas, dónde vives y qué sabes hacer.' },
   { title: 'Postúlate', text: 'Un clic por vacante. Tu perfil viaja con la postulación.' },
-  { title: 'Sigue el proceso', text: 'Mira si la recibieron, si la aceptaron y si ya llegó a la empresa.' },
+  { title: 'Sigue el proceso', text: 'Mira si la empresa ya la revisó, si sigues en el proceso y el resultado.' },
 ] as const;
 
 export function Landing() {

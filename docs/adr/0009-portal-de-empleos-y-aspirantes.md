@@ -1,6 +1,6 @@
 # ADR 0009: portal de empleos y cuentas de aspirante
 
-- Estado: aceptada
+- Estado: aceptada; los reclutadores y el paso por borrador los reemplaza el [ADR 0010](0010-empresas-y-administracion.md)
 - Fecha: 2026-12-29
 
 ## Contexto

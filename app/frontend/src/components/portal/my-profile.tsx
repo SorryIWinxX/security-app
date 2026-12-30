@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Alert, Button, Container, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Container, Dialog, DialogActions, DialogContent, DialogTitle, Link, Paper, Stack, TextField, Typography } from '@mui/material';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { Link as RouterLink } from 'react-router';
 import { useFeedback } from '@/hooks/use-feedback';
 import { useDeleteAccount, useUpdateProfile } from '@/hooks/use-portal';
 import { useAccount } from '@/hooks/use-session';
-import type { Candidate } from '@/models/candidate';
+import type { Candidate } from '@/models/account';
 import { getMyData } from '@/services/portal';
 import { type ProfileFormValues, profileSchema } from '@/validations/portal';
 
@@ -19,6 +20,11 @@ export function MyProfile() {
         Mi perfil
       </Typography>
       <ProfileForm candidate={candidate} />
+      <Typography sx={{ mt: 3 }}>
+        <Link component={RouterLink} to="/clave">
+          Cambiar contraseña
+        </Link>
+      </Typography>
       <OwnData />
     </Container>
   );
@@ -47,7 +53,7 @@ function ProfileForm({ candidate: { name, role, city, summary } }: { readonly ca
           multiline
           minRows={4}
           error={errors.summary !== undefined}
-          helperText={errors.summary?.message ?? 'Tu experiencia en pocas frases. Sin resumen no pueden presentarte a una empresa.'}
+          helperText={errors.summary?.message ?? 'Tu experiencia en pocas frases. Las empresas lo leen con cada postulación.'}
         />
         <Button type="submit" variant="contained" loading={update.isPending} sx={{ alignSelf: 'flex-start' }}>
           Guardar perfil

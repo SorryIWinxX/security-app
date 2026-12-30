@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import type { Tone } from '@/app/theme';
 
-/** Pale pill with a candidate's role. */
+/** Pale pill with a short fact about a job. */
 export function Tag({ tone, label }: { readonly tone: Tone; readonly label: string }) {
   return (
     <Box

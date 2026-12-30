@@ -1,9 +1,15 @@
 import { Alert, Button, Container, Skeleton } from '@mui/material';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAccount, useSession } from '@/hooks/use-session';
-import type { Account } from '@/models/account';
+import type { Account, Role } from '@/models/account';
 
-export const homeOf = ({ role }: Account): string => (role === 'candidate' ? '/mis-postulaciones' : '/panel');
+const HOMES: Readonly<Record<Role, string>> = {
+  admin: '/admin/empresas',
+  company: '/empresa',
+  candidate: '/mis-postulaciones',
+};
+
+export const homeOf = ({ role }: Account): string => HOMES[role];
 
 /** Where to go after the login. Only a path of this site: a link cannot send people elsewhere. */
 export function safeNext(next: string | null): string | null {
@@ -14,10 +20,11 @@ export function safeNext(next: string | null): string | null {
 }
 
 /**
- * Shows its routes to one kind of account and sends everyone else where they belong. It only
+ * Shows its routes to one role, or to any without `role`, and sends everyone else where they
+ * belong. An account with a temporary password can only change it. It only
  * decides what to show: the server checks every request by itself.
  */
-export function RequireAccount({ area }: { readonly area: 'staff' | 'candidate' }) {
+export function RequireAccount({ role }: { readonly role?: Role }) {
   const { token } = useSession();
   const { pathname, search } = useLocation();
   const { data: account, error, refetch } = useAccount();
@@ -41,7 +48,8 @@ export function RequireAccount({ area }: { readonly area: 'staff' | 'candidate' 
       </Container>
     );
   }
-  if ((account.role === 'candidate') !== (area === 'candidate')) {
+  if (account.mustChangePassword && pathname !== '/clave') return <Navigate to="/clave" replace />;
+  if (role !== undefined && account.role !== role) {
     return <Navigate to={homeOf(account)} replace />;
   }
   return <Outlet />;

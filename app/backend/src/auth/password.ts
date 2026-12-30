@@ -33,3 +33,8 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   });
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
+
+/** A password that an admin hands over once: 96 random bits. The account has to change it. */
+export function temporaryPassword(): string {
+  return randomBytes(12).toString('base64url');
+}

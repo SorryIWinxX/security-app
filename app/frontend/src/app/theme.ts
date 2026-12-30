@@ -6,7 +6,7 @@ const CONTROL = '#2B2B2B';
 const CONTROL_HOVER = '#3A3A3A';
 const WHITE = '#FFFFFF';
 
-/** Colours of a talent card: deep background, soft text, and a pale tag with dark text. */
+/** Colours of a job card: deep background, soft text, and a pale tag with dark text. */
 export interface Tone {
   readonly background: string;
   readonly accent: string;
@@ -24,9 +24,9 @@ const TONES = [
   { background: '#3D1500', accent: '#8A3300', text: '#FFDCC7', tag: '#FFF4ED', tagText: '#702A00' },
 ] as const satisfies readonly Tone[];
 
-/** Gives each candidate the same colour on the list and on their profile. It has no meaning. */
-export function toneOf(candidateId: string): Tone {
-  const sum = [...candidateId].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+/** Gives each job the same colour on the list and on its page. It has no meaning. */
+export function toneOf(jobId: string): Tone {
+  const sum = [...jobId].reduce((total, letter) => total + letter.charCodeAt(0), 0);
   return TONES[sum % TONES.length] ?? TONES[0];
 }
 

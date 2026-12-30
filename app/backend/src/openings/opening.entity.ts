@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
-import { Client } from './client.entity';
+import { Company } from '../companies/company.entity';
 
 export type OpeningStatus = 'open' | 'closed';
 
@@ -17,13 +17,13 @@ export class Opening {
   id!: string;
 
   @ApiProperty()
-  @Column({ name: 'client_id' })
-  clientId!: string;
+  @Column({ name: 'company_id' })
+  companyId!: string;
 
-  @ApiProperty({ type: Client })
-  @ManyToOne(() => Client)
-  @JoinColumn({ name: 'client_id' })
-  client!: Client;
+  @ApiProperty({ type: Company })
+  @ManyToOne(() => Company)
+  @JoinColumn({ name: 'company_id' })
+  company!: Company;
 
   @ApiProperty()
   @Column()
@@ -45,7 +45,7 @@ export class Opening {
   @Column({ type: 'enum', enum: CONTRACTS })
   contract!: Contract;
 
-  /** Colombian pesos per month. Null when the client does not publish it. */
+  /** Colombian pesos per month. Null when the company does not publish it. */
   @ApiProperty({ type: Number, nullable: true })
   @Column({ name: 'salary_min', type: 'int', unsigned: true, nullable: true })
   salaryMin!: number | null;

@@ -8,7 +8,7 @@ import {
 import { DataSource } from 'typeorm';
 import { Roles } from '../auth/auth.decorators';
 import { saveDemoUsers } from '../auth/demo-users';
-import { Recruiter } from '../recruiters/recruiter.entity';
+import { Company } from '../companies/company.entity';
 import { resetSampleData } from './reset-sample-data';
 
 @Controller('sample-data')
@@ -17,13 +17,14 @@ class SampleDataController {
 
   @Post('reset')
   @Roles('admin')
-  @ApiOperation({ summary: 'Replace everything with the sample data (admin only)' })
+  @ApiOperation({ summary: 'Replace the openings and applications with the sample data (admin only)' })
   @HttpCode(204)
   @ApiNoContentResponse()
   @ApiUnauthorizedResponse({ description: 'The token is missing, expired or not valid.' })
   @ApiForbiddenResponse({ description: 'The account is not an admin.' })
-  reset(): Promise<void> {
-    return resetSampleData(this.dataSource);
+  async reset(): Promise<void> {
+    await resetSampleData(this.dataSource);
+    await saveDemoUsers(this.dataSource);
   }
 }
 
@@ -33,8 +34,8 @@ export class SampleDataModule implements OnApplicationBootstrap {
 
   /** Loads the sample data only into an empty database, so a restart keeps the changes. */
   async onApplicationBootstrap(): Promise<void> {
-    if (!(await this.dataSource.manager.exists(Recruiter))) await resetSampleData(this.dataSource);
-    // After the sample data, because each account points to a recruiter.
+    if (!(await this.dataSource.manager.exists(Company))) await resetSampleData(this.dataSource);
+    // After the sample data, because an account can point to a company or a candidate.
     await saveDemoUsers(this.dataSource);
   }
 }
