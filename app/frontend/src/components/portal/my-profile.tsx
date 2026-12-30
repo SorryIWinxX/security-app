@@ -15,7 +15,7 @@ export function MyProfile() {
   if (!candidate) return null;
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 3, md: 5 } }}>
-      <Typography variant="h2" component="h1" sx={{ mb: 3 }}>
+      <Typography variant="h1" sx={{ mb: 3 }}>
         Mi perfil
       </Typography>
       <ProfileForm candidate={candidate} />
@@ -36,7 +36,7 @@ function ProfileForm({ candidate: { name, role, city, summary } }: { readonly ca
   });
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 } }}>
+    <Paper elevation={0} sx={{ p: { xs: 2.5, md: 4 } }}>
       <Stack component="form" noValidate spacing={2.5} onSubmit={(event) => void save(event)}>
         <TextField {...register('name')} label="Nombre completo" autoComplete="name" error={errors.name !== undefined} helperText={errors.name?.message} />
         <TextField {...register('role')} label="Cargo que buscas" error={errors.role !== undefined} helperText={errors.role?.message} />
@@ -77,7 +77,7 @@ function OwnData() {
 
   return (
     <Stack component="section" aria-labelledby="own-data" spacing={1.5} sx={{ mt: 5, alignItems: 'flex-start' }}>
-      <Typography id="own-data" variant="h3" component="h2">
+      <Typography id="own-data" variant="h2">
         Mis datos
       </Typography>
       <Typography color="textSecondary">

@@ -1,5 +1,7 @@
 import { Alert, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { Link, useNavigate } from 'react-router';
+import { toneOf } from '@/app/theme';
+import { Tag } from '@/components/ui/tag';
 import { useApply, useJob, useMyApplications } from '@/hooks/use-portal';
 import { useAccount, useSession } from '@/hooks/use-session';
 import { CONTRACT_LABELS, type Job, publishedText, salaryText, WORK_MODE_LABELS } from '@/models/job';
@@ -8,19 +10,25 @@ export function JobDetail({ id }: { readonly id: string }) {
   const { data: job, error } = useJob(id);
   if (error !== null) return <Alert severity="info">{error.message}</Alert>;
   if (job === undefined) return <Skeleton variant="rounded" height={420} />;
+  const tone = toneOf(job.id);
 
   return (
-    <Paper component="article" variant="outlined" sx={{ p: { xs: 2.5, md: 4 } }}>
-      <Typography variant="h2" component="h1">
-        {job.title}
-      </Typography>
-      <Typography sx={{ mt: 0.5 }}>
-        {job.company} · {job.city}
-      </Typography>
-      <Typography sx={{ mt: 2, fontWeight: 700, fontSize: '1.25rem' }}>{salaryText(job)}</Typography>
-      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1.5, mb: 3 }}>
-        <Chip label={WORK_MODE_LABELS[job.workMode]} />
-        <Chip label={CONTRACT_LABELS[job.contract]} />
+    <Paper component="article" elevation={0} sx={{ p: { xs: 2.5, md: 3 } }}>
+      <Stack
+        spacing={2}
+        sx={{ p: { xs: 2.5, md: 3 }, mb: 3, borderRadius: 1, bgcolor: tone.background, color: tone.text }}
+      >
+        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+          <Tag tone={tone} label={WORK_MODE_LABELS[job.workMode]} />
+          <Tag tone={tone} label={CONTRACT_LABELS[job.contract]} />
+        </Stack>
+        <Typography variant="h1" sx={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
+          {job.title}
+        </Typography>
+        <Typography>
+          {job.company} · {job.city}
+        </Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: '1.25rem' }}>{salaryText(job)}</Typography>
       </Stack>
       <ApplyAction job={job} />
       <Divider sx={{ my: 3 }} />

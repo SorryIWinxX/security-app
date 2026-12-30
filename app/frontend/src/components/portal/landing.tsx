@@ -1,6 +1,5 @@
 import { Alert, Box, Button, Chip, Container, Skeleton, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router';
-import { LIME, PINE } from '@/app/portal-theme';
 import { JobCard } from '@/components/portal/job-card';
 import { JobSearch } from '@/components/portal/job-search';
 import { useCities, useJobs } from '@/hooks/use-portal';
@@ -19,12 +18,12 @@ export function Landing() {
 
   return (
     <>
-      <Box sx={{ bgcolor: PINE, color: '#FFFFFF', pt: { xs: 5, md: 10 }, pb: { xs: 5, md: 9 } }}>
+      <Box sx={{ pt: { xs: 3, md: 8 }, pb: { xs: 2, md: 4 } }}>
         <Container>
-          <Typography variant="h1" sx={{ maxWidth: '22ch' }}>
+          <Typography variant="h1" sx={{ maxWidth: '20ch' }}>
             El trabajo que buscas, sin perderle el rastro
           </Typography>
-          <Typography sx={{ mt: 2, mb: 4, maxWidth: '52ch', fontSize: '1.125rem' }}>
+          <Typography color="textSecondary" sx={{ mt: 2.5, mb: 4, maxWidth: '52ch', fontSize: '1.125rem' }}>
             Busca vacantes en Colombia, postúlate gratis y mira en qué va cada proceso.
           </Typography>
           <JobSearch />
@@ -37,8 +36,6 @@ export function Landing() {
                     component={Link}
                     to={`/empleos?${new URLSearchParams({ city }).toString()}`}
                     label={`${city} (${String(count)})`}
-                    variant="outlined"
-                    sx={{ color: LIME, borderColor: LIME }}
                   />
                 </li>
               ))}
@@ -52,7 +49,7 @@ export function Landing() {
           <Typography id="recent" variant="h2" sx={{ mr: 'auto' }}>
             Vacantes recientes
           </Typography>
-          <Button component={Link} to="/empleos">
+          <Button component={Link} to="/empleos" variant="outlined">
             {jobs === undefined ? 'Ver todas' : `Ver las ${String(jobs.total)} vacantes`}
           </Button>
         </Box>

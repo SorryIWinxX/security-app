@@ -1,7 +1,6 @@
 import { Alert, Box, Button, Container, Pagination, Skeleton, Stack, TextField, Typography, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { PINE } from '@/app/portal-theme';
 import { JobCard } from '@/components/portal/job-card';
 import { JobDetail } from '@/components/portal/job-detail';
 import { JobSearch } from '@/components/portal/job-search';
@@ -38,7 +37,7 @@ export function Jobs() {
   if (id !== undefined && !wide) {
     return (
       <Container sx={{ py: 2 }}>
-        <Button component={Link} to={`/empleos?${query}`} sx={{ mb: 1 }}>
+        <Button component={Link} to={`/empleos?${query}`} color="inherit" sx={{ mb: 1 }}>
           ← Volver a los resultados
         </Button>
         <JobDetail id={id} />
@@ -48,7 +47,7 @@ export function Jobs() {
 
   return (
     <>
-      <Box sx={{ bgcolor: PINE, py: 2.5 }}>
+      <Box sx={{ py: 1 }}>
         <Container>
           {/* The key fills the form again when the search changes from outside it. */}
           <JobSearch
@@ -116,7 +115,7 @@ export function Jobs() {
               )}
             </Stack>
             {wide && shown !== undefined && (
-              <Box sx={{ position: 'sticky', top: 16, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto' }}>
+              <Box sx={{ position: 'sticky', top: 16, maxHeight: 'calc(100vh - 32px)', borderRadius: 1, overflowY: 'auto' }}>
                 <JobDetail id={shown} />
               </Box>
             )}

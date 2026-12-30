@@ -1,11 +1,12 @@
 import '@fontsource-variable/figtree/wght.css';
+import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { z } from 'zod';
-import { portalTheme } from '@/app/portal-theme';
+import { theme } from '@/app/theme';
 import { LoginView } from '@/components/auth/login';
 import { OnlyAnonymous, RequireAccount } from '@/components/auth/session-gate';
 import { SignUpView } from '@/components/auth/sign-up';
@@ -36,7 +37,8 @@ sessionStore.subscribe(() => {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={portalTheme}>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
         <FeedbackProvider>
           {/* With transitions the search text lags behind the URL and fast typing loses letters. */}
           <BrowserRouter useTransitions={false}>

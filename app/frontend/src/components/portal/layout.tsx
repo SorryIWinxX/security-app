@@ -1,7 +1,8 @@
-import { Box, Button, Container, CssBaseline, Link, Stack, ThemeProvider, Typography } from '@mui/material';
+import { Box, Button, Container, Link, Stack, Typography } from '@mui/material';
 import React from 'react';
 import { Outlet, Link as RouterLink, useLocation } from 'react-router';
-import { BRAND, PINE, portalTheme } from '@/app/portal-theme';
+import { BRAND } from '@/app/brand';
+import logo from '@/assets/logo.svg';
 import { useAccount, useSession } from '@/hooks/use-session';
 import { sessionStore } from '@/services/session';
 
@@ -13,38 +14,37 @@ export function PortalLayout() {
   }, [pathname]);
 
   return (
-    <ThemeProvider theme={portalTheme}>
-      <CssBaseline />
-      <Stack sx={{ minHeight: '100vh' }}>
-        <Box component="header" sx={{ bgcolor: PINE, color: '#FFFFFF' }}>
-          <Container sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 }, py: 1.5 }}>
-            <Link
-              component={RouterLink}
-              to="/"
-              color="inherit"
-              underline="none"
-              sx={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.04em', mr: 'auto' }}
-            >
-              {BRAND}
-            </Link>
-            <Navigation />
-          </Container>
-        </Box>
-        <Box component="main" sx={{ flex: 1 }}>
-          <Outlet />
-        </Box>
-        <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', mt: 8 }}>
-          <Container sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, py: 3 }}>
-            <Typography variant="body2" color="textSecondary" sx={{ mr: 'auto' }}>
-              {BRAND} es una demostración: las empresas y vacantes son inventadas.
-            </Typography>
-            <Link component={RouterLink} to="/privacidad" variant="body2">
-              Tratamiento de datos
-            </Link>
-          </Container>
-        </Box>
-      </Stack>
-    </ThemeProvider>
+    <Stack sx={{ minHeight: '100vh' }}>
+      <Box component="header">
+        <Container sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, py: 2.5 }}>
+          <Link
+            component={RouterLink}
+            to="/"
+            color="textPrimary"
+            underline="hover"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1.5, fontWeight: 600, fontSize: '1.125rem', mr: 'auto' }}
+          >
+            {/* Decorative: the link already has the site's name. */}
+            <img src={logo} alt="" width={27} height={44} />
+            {BRAND}
+          </Link>
+          <Navigation />
+        </Container>
+      </Box>
+      <Box component="main" sx={{ flex: 1 }}>
+        <Outlet />
+      </Box>
+      <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', mt: 8 }}>
+        <Container sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, py: 3 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mr: 'auto' }}>
+            {BRAND} es una demostración: las empresas y vacantes son inventadas.
+          </Typography>
+          <Link component={RouterLink} to="/privacidad" variant="body2">
+            Tratamiento de datos
+          </Link>
+        </Container>
+      </Box>
+    </Stack>
   );
 }
 
@@ -65,14 +65,14 @@ function Navigation() {
           : [{ to: '/empleos', label: 'Empleos' }, { to: '/panel', label: 'Panel' }];
 
   return (
-    <Box component="nav" aria-label="Principal" sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 0, sm: 1 } }}>
+    <Box component="nav" aria-label="Principal" sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 0, sm: 1 }, '& .MuiButton-text': { px: { xs: 1, sm: 2 } } }}>
       {links.map(({ to, label }) => (
         <Button key={to} component={RouterLink} to={to} color="inherit">
           {label}
         </Button>
       ))}
       {token === null ? (
-        <Button component={RouterLink} to="/registro" variant="contained" color="secondary">
+        <Button component={RouterLink} to="/registro" variant="contained">
           Crear cuenta
         </Button>
       ) : (

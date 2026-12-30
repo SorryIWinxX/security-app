@@ -1,5 +1,5 @@
 import { Container, Typography } from '@mui/material';
-import { BRAND } from '@/app/portal-theme';
+import { BRAND } from '@/app/brand';
 
 const SECTIONS = [
   { title: 'Qué guardamos', text: 'Tu correo, nombre, ciudad, cargo que buscas, resumen y postulaciones. La contraseña se guarda cifrada con una función de un solo sentido: nadie puede leerla.' },
@@ -11,7 +11,7 @@ const SECTIONS = [
 export function Privacy() {
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 3, md: 6 } }}>
-      <Typography variant="h2" component="h1">
+      <Typography variant="h1">
         Tratamiento de datos personales
       </Typography>
       <Typography color="textSecondary" sx={{ mt: 1 }}>
@@ -19,7 +19,7 @@ export function Privacy() {
       </Typography>
       {SECTIONS.map(({ title, text }) => (
         <section key={title}>
-          <Typography variant="h3" component="h2" sx={{ mt: 3, mb: 0.5 }}>
+          <Typography variant="h2" sx={{ mt: 3, mb: 0.5 }}>
             {title}
           </Typography>
           <Typography>{text}</Typography>

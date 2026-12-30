@@ -27,29 +27,23 @@ export function JobSearch({ search = '', city = '' }: Properties) {
       onSubmit={submit}
       sx={{
         display: 'grid',
-        gap: 1,
+        gap: 1.5,
         gridTemplateColumns: { sm: '3fr 2fr auto' },
-        p: 1,
-        borderRadius: 1.5,
-        bgcolor: 'background.paper',
-        color: 'text.primary',
       }}
     >
       <TextField
         name="search"
         label="Cargo, empresa o palabra clave"
-        variant="filled"
         defaultValue={search}
         slotProps={{ htmlInput: { maxLength: 100 } }}
       />
       <TextField
         name="city"
         label="Ciudad"
-        variant="filled"
         defaultValue={city}
         slotProps={{ htmlInput: { maxLength: 100 } }}
       />
-      <Button type="submit" variant="contained" color="secondary" size="large" sx={{ px: 4, py: 1.5 }}>
+      <Button type="submit" variant="contained" size="large" sx={{ px: 4, minHeight: 56 }}>
         Buscar empleo
       </Button>
     </Box>

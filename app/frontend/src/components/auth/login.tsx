@@ -21,9 +21,9 @@ export function LoginView() {
 
   return (
     <Container maxWidth="xs" sx={{ py: { xs: 4, md: 8 } }}>
-      <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 } }}>
+      <Paper elevation={0} sx={{ p: { xs: 2.5, md: 4 } }}>
         <Stack component="form" noValidate spacing={2.5} onSubmit={(event) => void submit(event)}>
-          <Typography variant="h2" component="h1">
+          <Typography variant="h3" component="h1">
             Ingresa a tu cuenta
           </Typography>
           {expired && login.error === null && (

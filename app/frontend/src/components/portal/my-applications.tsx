@@ -17,7 +17,7 @@ export function MyApplications() {
   const { data, error } = useMyApplications();
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
-      <Typography variant="h2" component="h1" sx={{ mb: 3 }}>
+      <Typography variant="h1" sx={{ mb: 3 }}>
         Mis postulaciones
       </Typography>
       {error !== null && <Alert severity="error">{error.message}</Alert>}
@@ -46,7 +46,7 @@ function ApplicationRow({ application }: { readonly application: MyApplication }
   const active = status !== 'withdrawn' && status !== 'rejected';
 
   return (
-    <Paper component="li" variant="outlined" sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, p: 2.5 }}>
+    <Paper component="li" elevation={0} sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, p: 2.5 }}>
       <Box sx={{ flex: '1 1 260px' }}>
         <Typography variant="h3" component="h2">
           <Link component={RouterLink} to={`/empleos/${job.id}`} underline="hover">

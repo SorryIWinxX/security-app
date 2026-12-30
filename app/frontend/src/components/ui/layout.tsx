@@ -1,5 +1,4 @@
-import { Box, Button, Container, CssBaseline, Link, ThemeProvider, Typography } from '@mui/material';
-import { theme } from '@/app/theme';
+import { Box, Button, Container, Link, Typography } from '@mui/material';
 import { Outlet, Link as RouterLink } from 'react-router';
 import logo from '@/assets/logo.svg';
 import { useResetSampleData } from '@/hooks/use-sample-data';
@@ -11,8 +10,7 @@ export function Layout() {
   const reset = useResetSampleData();
 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <>
       <Box component="header">
         <Container
           sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, py: 2.5 }}
@@ -65,6 +63,6 @@ export function Layout() {
       <Container component="main" sx={{ pt: { xs: 3, md: 5 }, pb: 8 }}>
         <Outlet />
       </Container>
-    </ThemeProvider>
+    </>
   );
 }
