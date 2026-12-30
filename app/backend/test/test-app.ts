@@ -42,6 +42,9 @@ export class TestApp {
     // Listen once: otherwise supertest opens a server per request and requests do not overlap.
     await app.listen(0);
     const testApp = new TestApp(app, app.get(DataSource));
+    // The database stays between runs, and accounts survive a reset: drop the ones that signed up.
+    await testApp.dataSource.query('DELETE FROM users WHERE consented_at IS NOT NULL');
+    await testApp.reset();
     for (const { email, recruiterId, candidateId, passwordVariable } of await demoUsers()) {
       const response = await testApp.logIn(email, process.env[passwordVariable]).expect(200);
       testApp.tokens[recruiterId ?? candidateId ?? ''] = (response.body as { accessToken: string }).accessToken;
