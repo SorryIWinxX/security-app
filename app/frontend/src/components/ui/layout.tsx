@@ -1,5 +1,6 @@
 import { Box, Button, Container, Link, Typography } from '@mui/material';
 import { Outlet, Link as RouterLink } from 'react-router';
+import { BRAND } from '@/app/brand';
 import logo from '@/assets/logo.svg';
 import { useResetSampleData } from '@/hooks/use-sample-data';
 import { useAccount } from '@/hooks/use-session';
@@ -29,10 +30,13 @@ export function Layout() {
               mr: 'auto',
             }}
           >
-            {/* Decorative: the link already has the app's name. */}
+            {/* Decorative: the link already has the site's name. */}
             <img src={logo} alt="" width={27} height={44} />
-            Candidate openings
+            {BRAND}
           </Link>
+          <Button component={RouterLink} to="/empleos" color="inherit">
+            Ver portal
+          </Button>
           {account !== undefined && (
             <Typography color="textSecondary">
               {account.recruiter?.name}
@@ -47,7 +51,7 @@ export function Layout() {
                 reset.mutate(undefined);
               }}
             >
-              Reset sample data
+              Restaurar datos de ejemplo
             </Button>
           )}
           <Button
@@ -56,7 +60,7 @@ export function Layout() {
               sessionStore.close();
             }}
           >
-            Log out
+            Salir
           </Button>
         </Container>
       </Box>

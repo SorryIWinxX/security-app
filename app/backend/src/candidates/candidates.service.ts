@@ -44,7 +44,7 @@ export class CandidatesService {
         order: { client: { name: 'ASC' }, title: 'ASC' },
       }),
     ]);
-    if (candidate === null) throw new NotFoundException('Candidate not found.');
+    if (candidate === null) throw new NotFoundException('No encontramos a esa persona.');
     return {
       candidate,
       applications: applications.map((application) => ({

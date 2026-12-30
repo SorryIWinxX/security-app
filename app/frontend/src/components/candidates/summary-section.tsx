@@ -17,14 +17,14 @@ export function SummarySection({ candidate, editing, onEdit, onClose }: Properti
   const empty = candidate.summary === '';
   return (
     <Section
-      title="Summary"
-      action={!editing && <Button variant="outlined" onClick={onEdit}>{empty ? 'Add summary' : 'Edit'}</Button>}
+      title="Resumen"
+      action={!editing && <Button variant="outlined" onClick={onEdit}>{empty ? 'Añadir resumen' : 'Editar'}</Button>}
     >
       {editing ? (
         <SummaryForm candidate={candidate} onClose={onClose} />
       ) : (
         <Typography color={empty ? 'textSecondary' : 'textPrimary'} sx={{ whiteSpace: 'pre-line' }}>
-          {empty ? 'No summary yet. It is needed before presenting to a client.' : candidate.summary}
+          {empty ? 'Aún sin resumen. Hace falta para presentar a un cliente.' : candidate.summary}
         </Typography>
       )}
     </Section>
@@ -45,7 +45,7 @@ function SummaryForm({ candidate, onClose }: Pick<Properties, 'candidate' | 'onC
     <Stack component="form" noValidate spacing={2} onSubmit={(event) => void save(event)}>
       <TextField
         {...register('summary')}
-        label="Summary"
+        label="Resumen"
         multiline
         minRows={3}
         // The recruiter asked for the editor, maybe from further down the page: take them there.
@@ -55,9 +55,9 @@ function SummaryForm({ candidate, onClose }: Pick<Properties, 'candidate' | 'onC
       />
       <Stack direction="row" spacing={1}>
         <Button type="submit" variant="contained" loading={update.isPending}>
-          Save summary
+          Guardar resumen
         </Button>
-        <Button variant="outlined" onClick={onClose}>Cancel</Button>
+        <Button variant="outlined" onClick={onClose}>Cancelar</Button>
       </Stack>
     </Stack>
   );

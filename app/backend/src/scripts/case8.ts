@@ -45,16 +45,16 @@ async function main(): Promise<void> {
   if (!reset.ok) throw new Error(`Could not reset the sample data (${String(reset.status)}).`);
 
   const { applications } = await peterProfile(asDana);
-  const support = applications.find(({ opening }) => opening.title === 'Customer Support Agent');
-  const sales = applications.find(({ opening }) => opening.title === 'Sales Representative');
+  const support = applications.find(({ opening }) => opening.title === 'Agente de servicio al cliente');
+  const sales = applications.find(({ opening }) => opening.title === 'Representante de ventas');
   if (!support || !sales) throw new Error('Peter Vale should have two drafts.');
 
   const [dana, omar] = await Promise.all([
     present(asDana, support.id),
     present(asOmar, sales.id),
   ]);
-  console.log(`Dana → Customer Support Agent: ${String(dana.status)} ${dana.detail}`);
-  console.log(`Omar → Sales Representative:   ${String(omar.status)} ${omar.detail}`);
+  console.log(`Dana → Agente de servicio al cliente: ${String(dana.status)} ${dana.detail}`);
+  console.log(`Omar → Representante de ventas:   ${String(omar.status)} ${omar.detail}`);
 
   const saved = (await peterProfile(asDana)).applications.filter(({ status }) => status === 'presented');
   console.log(`Presented applications saved: ${String(saved.length)}`);

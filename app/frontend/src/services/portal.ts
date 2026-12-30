@@ -1,18 +1,26 @@
-import type { CityCount, Job, JobPage, MyApplication } from '@/models/job';
+import { CONTRACT_LABELS, type CityCount, type Job, type JobPage, type MyApplication, WORK_MODE_LABELS } from '@/models/job';
 import { request } from '@/services/http';
 import type { ProfileFormValues, SignUpFormValues } from '@/validations/portal';
 
 /** Names of the filters in both the page's URL and the API. */
 export const JOB_FILTERS = ['search', 'city', 'workMode', 'contract', 'page'] as const;
 
-/** Only the filters that the API knows, so a strange link does not get an error. */
-export function jobQuery(params: URLSearchParams): string {
-  const query = new URLSearchParams();
+const VALID: Readonly<Record<(typeof JOB_FILTERS)[number], (value: string) => boolean>> = {
+  search: (value) => value.length <= 100,
+  city: (value) => value.length <= 100,
+  workMode: (value) => Object.hasOwn(WORK_MODE_LABELS, value),
+  contract: (value) => Object.hasOwn(CONTRACT_LABELS, value),
+  page: (value) => /^[1-9]\d{0,2}$/.test(value),
+};
+
+/** Only the filters that the API accepts, so an old or broken link still shows jobs. */
+export function validFilters(params: URLSearchParams): URLSearchParams {
+  const valid = new URLSearchParams();
   for (const name of JOB_FILTERS) {
     const value = params.get(name)?.trim();
-    if (value) query.set(name, value);
+    if (value && VALID[name](value)) valid.set(name, value);
   }
-  return query.toString();
+  return valid;
 }
 
 export function searchJobs(query: string): Promise<JobPage> {

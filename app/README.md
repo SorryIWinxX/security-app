@@ -1,7 +1,7 @@
 # Candidate openings
 
 A public job board, in Spanish, where people look for a job, apply and follow each application;
-and a panel where a recruiter accepts them, presents them to a client, and always sees why a
+and a panel, also in Spanish, where a recruiter accepts them, presents them to a client, and always sees why a
 candidate can't be added.
 
 React + MUI, NestJS + TypeORM, MySQL.
@@ -29,11 +29,15 @@ With the app running, in another terminal:
 ```bash
 npm run seed       # reset the sample data
 npm test           # all the tests, in a separate database
+npm run test:e2e   # the whole flow in a browser; `npm run test:e2e:ui` to watch it
 npm run case8      # case 8: two recruiters present Peter Vale at the same time
 ```
 
+The browser tests need `npx playwright install chromium` once and the app running. They use the
+local data and delete the account that they create.
+
 `npm run case8` resets the sample data first. Data is kept in a Docker volume, so it survives a
-restart. The **Reset sample data** button, which only an admin sees, does the same as
+restart. The **Restaurar datos de ejemplo** button, which only an admin sees, does the same as
 `npm run seed`. Accounts survive a reset.
 
 The API is documented at `/api/docs` (Swagger UI) and `/api/docs-json` (OpenAPI). To try the
@@ -94,7 +98,7 @@ withdrawn applications.
 An application starts as `submitted`. A recruiter accepts it, and it becomes a draft that follows
 the rules above, or rejects it. Like a draft, it reserves nobody.
 
-After updating an older copy, press **Reset sample data** once to load the jobs of the board.
+After updating an older copy, press **Restaurar datos de ejemplo** once to load the jobs of the board.
 
 ## Security
 

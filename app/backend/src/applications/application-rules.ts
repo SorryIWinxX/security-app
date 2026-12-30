@@ -3,12 +3,20 @@ import type { Opening } from '../openings/opening.entity';
 import { type Application, isActive } from './application.entity';
 import type { Block } from './block';
 
+const STATUS_TEXT: Readonly<Record<Application['status'], string>> = {
+  draft: 'en borrador',
+  presented: 'presentada',
+  withdrawn: 'retirada',
+  submitted: 'pendiente de aceptar',
+  rejected: 'rechazada',
+};
+
 function closedBlock(opening: Opening): Block | null {
   if (opening.status === 'open') return null;
   return {
     code: 'OPENING_CLOSED',
-    message: `${opening.title} is closed.`,
-    action: 'Choose an opening that is still open.',
+    message: `${opening.title} está cerrada.`,
+    action: 'Elige una vacante abierta.',
     applicationIds: [],
   };
 }
@@ -26,8 +34,8 @@ function reservedBlock(
   const titles = reserving.map((application) => application.opening.title).join(', ');
   return {
     code: 'RESERVED',
-    message: `${candidate.name} is reserved for ${first.opening.client.name}.`,
-    action: `To free them, withdraw their presented application: ${titles}.`,
+    message: `${candidate.name} tiene una reserva con ${first.opening.client.name}.`,
+    action: `Para liberar el perfil, retira esta postulación presentada: ${titles}.`,
     applicationIds: reserving.map(({ id }) => id),
   };
 }
@@ -59,11 +67,11 @@ export function checkAdd(
     return {
       code: 'ALREADY_ACTIVE',
       message: {
-        draft: `${candidate.name} already has a draft here.`,
-        presented: `${candidate.name} is already presented here.`,
-        submitted: `${candidate.name} already applied here.`,
+        draft: `${candidate.name} ya tiene un borrador aquí.`,
+        presented: `${candidate.name} ya se presentó aquí.`,
+        submitted: `${candidate.name} ya se postuló aquí.`,
       }[active.status as 'draft' | 'presented' | 'submitted'],
-      action: 'Continue with the existing application.',
+      action: 'Continúa con la postulación que ya existe.',
       applicationIds: [active.id],
     };
   }
@@ -90,12 +98,12 @@ export function checkPresent(
   if (application.status !== 'draft') {
     return {
       code: 'NOT_A_DRAFT',
-      message: `This application is already ${application.status}.`,
+      message: `Esta postulación ya está ${STATUS_TEXT[application.status]}.`,
       action: {
-        presented: 'Nothing else to do: the client can see it.',
-        submitted: 'Accept it first.',
-        withdrawn: 'Add the candidate to the opening again.',
-        rejected: 'Add the candidate to the opening again.',
+        presented: 'No hay nada más que hacer: el cliente ya la ve.',
+        submitted: 'Acéptala primero.',
+        withdrawn: 'Vuelve a añadir a la persona a la vacante.',
+        rejected: 'Vuelve a añadir a la persona a la vacante.',
       }[application.status],
       applicationIds: [application.id],
     };
@@ -106,8 +114,8 @@ export function checkPresent(
   if (candidate.summary.trim() === '') {
     return {
       code: 'SUMMARY_MISSING',
-      message: `${candidate.name} needs a summary before being presented.`,
-      action: 'Write the summary, then present again.',
+      message: `${candidate.name} necesita un resumen antes de presentarse.`,
+      action: 'Escribe el resumen y vuelve a presentar.',
       applicationIds: [],
     };
   }
@@ -131,8 +139,8 @@ export function checkReject(application: Application): Block | null {
   if (application.status === 'submitted') return null;
   return {
     code: 'NOT_SUBMITTED',
-    message: `This application is already ${application.status}.`,
-    action: 'Nothing else to do.',
+    message: `Esta postulación ya está ${STATUS_TEXT[application.status]}.`,
+    action: 'No hay nada más que hacer.',
     applicationIds: [application.id],
   };
 }
@@ -141,8 +149,8 @@ export function checkWithdraw(application: Application): Block | null {
   if (isActive(application)) return null;
   return {
     code: 'ALREADY_WITHDRAWN',
-    message: `This application was already ${application.status}.`,
-    action: 'Nothing else to do.',
+    message: `Esta postulación ya está ${STATUS_TEXT[application.status]}.`,
+    action: 'No hay nada más que hacer.',
     applicationIds: [application.id],
   };
 }

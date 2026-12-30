@@ -11,7 +11,7 @@ afterAll(() => app.stop());
 const idOf = (response: { body: unknown }): string => (response.body as { id: string }).id;
 
 describe('cases from the brief', () => {
-  it('1: adds Lucia Ferro to Customer Support Agent as a draft', async () => {
+  it('1: adds Lucia Ferro to Agente de servicio al cliente as a draft', async () => {
     expect(await app.addBlock('k1', 'o1')).toBeNull();
     await app.add('k1', 'o1').expect(201);
     const { applications } = await app.profile('k1');
@@ -23,8 +23,8 @@ describe('cases from the brief', () => {
   it('2: blocks Tomas Quill for another client, but not for the same one', async () => {
     const expected = {
       code: 'RESERVED',
-      message: 'Tomas Quill is reserved for Example Dental.',
-      action: 'To free them, withdraw their presented application: Customer Support Agent.',
+      message: 'Tomas Quill tiene una reserva con Dental Ejemplo.',
+      action: 'Para liberar el perfil, retira esta postulación presentada: Agente de servicio al cliente.',
       applicationIds: ['a1'],
     };
     expect(await app.addBlock('k2', 'o3')).toEqual(expected);
@@ -46,10 +46,10 @@ describe('cases from the brief', () => {
     await app.present(id).expect(200);
   });
 
-  it('5: shows that Ivan Marsh already has a draft in Sales Representative', async () => {
+  it('5: shows that Ivan Marsh already has a draft in Representante de ventas', async () => {
     expect(await app.addBlock('k4', 'o3')).toMatchObject({
       code: 'ALREADY_ACTIVE',
-      message: 'Ivan Marsh already has a draft here.',
+      message: 'Ivan Marsh ya tiene un borrador aquí.',
     });
     await app.add('k4', 'o3').expect(409);
   });
@@ -60,7 +60,7 @@ describe('cases from the brief', () => {
     expect(applications.map(({ status }) => status)).toEqual(['draft', 'withdrawn']);
   });
 
-  it.each(['k1', 'k2', 'k3', 'k4', 'k5', 'k6'])('7: blocks %s in Bookkeeper', async (candidate) => {
+  it.each(['k1', 'k2', 'k3', 'k4', 'k5', 'k6'])('7: blocks %s in Asistente de contabilidad', async (candidate) => {
     expect(await app.addBlock(candidate, 'o5')).toMatchObject({ code: 'OPENING_CLOSED' });
     const response = await app.add(candidate, 'o5').expect(409);
     expect(response.body).toMatchObject({ code: 'OPENING_CLOSED' });

@@ -20,6 +20,6 @@ export function useCandidateProfile(id: string) {
 export function useUpdateSummary(id: string) {
   return useWrite(
     (summary: string) => updateSummary(id, summary),
-    () => 'Summary saved.',
+    () => 'Resumen guardado.',
   );
 }

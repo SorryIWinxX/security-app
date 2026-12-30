@@ -54,7 +54,7 @@ describe('job board', () => {
     [{ workMode: 'remote', city: 'Bogotá' }, ['o4']],
     [{ contract: 'apprenticeship' }, ['o9']],
     [{ search: '%' }, []],
-    [{ search: 'Bookkeeper' }, []],
+    [{ search: 'Asistente de contabilidad' }, []],
   ])('%j finds %j', async (query, ids) => {
     expect((await search(query)).items.map(({ id }) => id)).toEqual(ids);
   });
@@ -68,7 +68,7 @@ describe('job board', () => {
 
   it('opens one job, but not a closed one', async () => {
     const job = (await app.anonymous.get('/api/jobs/o1').expect(200)).body as Job;
-    expect(job).toMatchObject({ title: 'Customer Support Agent', salaryMin: 2200000 });
+    expect(job).toMatchObject({ title: 'Agente de servicio al cliente', salaryMin: 2200000 });
     await app.anonymous.get('/api/jobs/o5').expect(404);
   });
 

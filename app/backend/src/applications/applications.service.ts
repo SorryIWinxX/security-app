@@ -21,7 +21,7 @@ export class ApplicationsService {
   add(candidateId: string, openingId: string, recruiterId: string): Promise<SavedApplication> {
     return withLockedCandidate(this.dataSource, candidateId, async (manager, candidate) => {
       const opening = await manager.findOneBy(Opening, { id: openingId });
-      if (opening === null) throw new NotFoundException('Opening not found.');
+      if (opening === null) throw new NotFoundException('No encontramos esa vacante.');
       rejectIfBlocked(checkAdd(candidate, opening, await applicationsOf(manager, candidateId)));
       const { id, status } = await manager.save(Application, {
         candidateId,
@@ -74,11 +74,11 @@ export class ApplicationsService {
     check: Check,
   ): Promise<SavedApplication> {
     const found = await this.dataSource.manager.findOneBy(Application, { id });
-    if (found === null) throw new NotFoundException('Application not found.');
+    if (found === null) throw new NotFoundException('No encontramos esa postulación.');
     return withLockedCandidate(this.dataSource, found.candidateId, async (manager, candidate) => {
       const applications = await applicationsOf(manager, candidate.id);
       const application = applications.find((item) => item.id === id);
-      if (application === undefined) throw new NotFoundException('Application not found.');
+      if (application === undefined) throw new NotFoundException('No encontramos esa postulación.');
       rejectIfBlocked(check(candidate, application, applications));
       await manager.update(Application, id, { status, updatedById: recruiterId });
       return { id, status };

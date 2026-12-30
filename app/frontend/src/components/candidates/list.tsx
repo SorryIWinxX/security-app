@@ -16,10 +16,10 @@ export function CandidateList() {
   return (
     <FadeIn>
       <Stack spacing={4}>
-        <Typography variant="h1">Find a candidate</Typography>
+        <Typography variant="h1">Busca candidatos</Typography>
         <TextField
           type="search"
-          label="Search by name, role or summary"
+          label="Buscar por nombre, cargo o resumen"
           value={search}
           onChange={({ target }) => {
             setParams(target.value === '' ? {} : { search: target.value }, { replace: true });
@@ -29,7 +29,7 @@ export function CandidateList() {
         {error !== null && <LoadError message={error.message} onRetry={() => void refetch()} />}
         {data === undefined && error === null && <Skeleton variant="rounded" height={320} />}
         {data?.length === 0 && (
-          <Typography color="textSecondary">No candidates match “{search}”.</Typography>
+          <Typography color="textSecondary">Nadie coincide con “{search}”.</Typography>
         )}
         {data !== undefined && data.length > 0 && (
           <Box
@@ -100,7 +100,7 @@ function CandidateCard({ candidate: { id, name, role, summary } }: { readonly ca
           <Typography variant="h3" component="h2">
             {name}
           </Typography>
-          <Typography sx={{ mt: 1 }}>{summary === '' ? 'No summary yet' : summary}</Typography>
+          <Typography sx={{ mt: 1 }}>{summary === '' ? 'Aún sin resumen' : summary}</Typography>
         </Box>
       </ButtonBase>
     </Box>

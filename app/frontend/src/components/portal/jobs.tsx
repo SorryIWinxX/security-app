@@ -1,12 +1,13 @@
 import { Alert, Box, Button, Container, Pagination, Skeleton, Stack, TextField, Typography, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
-import { Link, useParams, useSearchParams } from 'react-router';
+import React from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { JobCard } from '@/components/portal/job-card';
 import { JobDetail } from '@/components/portal/job-detail';
 import { JobSearch } from '@/components/portal/job-search';
 import { useJobs } from '@/hooks/use-portal';
 import { CONTRACT_LABELS, WORK_MODE_LABELS } from '@/models/job';
-import { jobQuery } from '@/services/portal';
+import { validFilters } from '@/services/portal';
 
 const FILTERS = [
   { name: 'workMode', label: 'Modalidad', options: WORK_MODE_LABELS },
@@ -19,9 +20,10 @@ const FILTERS = [
  */
 export function Jobs() {
   const { id } = useParams();
-  const [params, setParams] = useSearchParams();
+  const [urlParams, setParams] = useSearchParams();
+  const params = validFilters(urlParams);
   const wide = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'), { noSsr: true });
-  const { data, error } = useJobs(jobQuery(params));
+  const { data, error } = useJobs(params.toString());
   const query = params.toString();
   const linkTo = (jobId: string): string => `/empleos/${jobId}${query === '' ? '' : `?${query}`}`;
   const shown = id ?? (wide ? data?.items[0]?.id : undefined);
@@ -33,6 +35,18 @@ export function Jobs() {
     if (name !== 'page') next.delete('page');
     setParams(next);
   };
+
+  // On a phone the job is another page, so it starts at the top. On a wide screen the list stays.
+  React.useEffect(() => {
+    if (id !== undefined && !wide) window.scrollTo(0, 0);
+  }, [id, wide]);
+
+  // A page past the end, from an old link: go to the last one.
+  if (data !== undefined && data.total > 0 && data.items.length === 0) {
+    const last = new URLSearchParams(params);
+    last.set('page', String(Math.ceil(data.total / data.pageSize)));
+    return <Navigate to={{ search: last.toString() }} replace />;
+  }
 
   if (id !== undefined && !wide) {
     return (

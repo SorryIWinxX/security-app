@@ -15,7 +15,7 @@ export function OpeningsSection({ candidate, openings }: Properties) {
   const add = useAddApplication(candidate);
 
   return (
-    <Section title="Add to an opening">
+    <Section title="Añadir a una vacante">
       <Stack component="ul" divider={<Divider component="li" aria-hidden />} sx={{ m: 0, p: 0, listStyle: 'none' }}>
         {openings.map((opening) => {
           const [blockingId] = opening.addBlock?.applicationIds ?? [];
@@ -35,25 +35,25 @@ export function OpeningsSection({ candidate, openings }: Properties) {
               {opening.addBlock === null && (
                 <Button
                   variant="contained"
-                  aria-label={`Add to ${opening.title}`}
+                  aria-label={`Añadir a ${opening.title}`}
                   loading={add.isPending && add.variables.id === opening.id}
                   disabled={add.isPending}
                   onClick={() => {
                     add.mutate(opening);
                   }}
                 >
-                  Add
+                  Añadir
                 </Button>
               )}
               {blockingId !== undefined && (
                 <Button
                   variant="outlined"
-                  aria-label={`Show the application that blocks ${opening.title}`}
+                  aria-label={`Ver la postulación que bloquea ${opening.title}`}
                   onClick={() => {
                     goToApplication(blockingId);
                   }}
                 >
-                  Show it
+                  Verla
                 </Button>
               )}
             </Box>

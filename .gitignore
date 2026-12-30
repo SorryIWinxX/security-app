@@ -17,3 +17,7 @@ node_modules/
 .todo
 AGENTS.md
 CLAUDE.md
+
+# Playwright
+test-results/
+playwright-report/

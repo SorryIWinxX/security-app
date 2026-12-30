@@ -35,13 +35,13 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = /^Bearer (\S+)$/i.exec(request.headers.authorization ?? '')?.[1];
     const user = token === undefined ? null : await this.auth.userOf(token);
-    if (user === null) throw new UnauthorizedException('Log in to continue.');
+    if (user === null) throw new UnauthorizedException('Ingresa para continuar.');
     request.user = user;
 
     const roles =
       this.reflector.getAllAndOverride<readonly UserRole[] | undefined>(ROLES_KEY, targets) ?? STAFF;
     if (!roles.includes(user.role)) {
-      throw new ForbiddenException('Your account cannot do this.');
+      throw new ForbiddenException('Tu cuenta no puede hacer esto.');
     }
     return true;
   }

@@ -20,6 +20,7 @@ import { MyProfile } from '@/components/portal/my-profile';
 import { Privacy } from '@/components/portal/privacy';
 import { FeedbackProvider } from '@/components/ui/feedback';
 import { Layout } from '@/components/ui/layout';
+import { ResponseError } from '@/services/http';
 import { sessionStore } from '@/services/session';
 
 // Zod would try `eval` to go faster, and the Content-Security-Policy does not allow it.
@@ -28,7 +29,14 @@ z.config({ jitless: true });
 const root = document.getElementById('root');
 if (root === null) throw new Error('index.html has no #root element.');
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failures, error) =>
+        failures < 2 && !(error instanceof ResponseError && error.status < 500),
+    },
+  },
+});
 // Nothing that one account loaded stays for the next one.
 sessionStore.subscribe(() => {
   if (sessionStore.get().token === null) queryClient.clear();

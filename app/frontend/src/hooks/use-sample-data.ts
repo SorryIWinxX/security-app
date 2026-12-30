@@ -4,6 +4,6 @@ import { resetSampleData } from '@/services/sample-data';
 export function useResetSampleData() {
   return useWrite(
     () => resetSampleData(),
-    () => 'Sample data restored.',
+    () => 'Datos de ejemplo restaurados.',
   );
 }

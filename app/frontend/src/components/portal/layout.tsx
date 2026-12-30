@@ -8,10 +8,12 @@ import { sessionStore } from '@/services/session';
 
 export function PortalLayout() {
   const { pathname } = useLocation();
-  // The router keeps the scroll of the page before.
+  // The router keeps the scroll of the page before. Choosing a job is not another page: it keeps
+  // the place in the list.
+  const page = pathname.startsWith('/empleos') ? '/empleos' : pathname;
   React.useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [page]);
 
   return (
     <Stack sx={{ minHeight: '100vh' }}>

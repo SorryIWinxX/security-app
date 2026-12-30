@@ -26,7 +26,7 @@ export function withLockedCandidate<T>(
       where: { id: candidateId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (candidate === null) throw new NotFoundException('Candidate not found.');
+    if (candidate === null) throw new NotFoundException('No encontramos a esa persona.');
     return work(manager, candidate);
   });
 }

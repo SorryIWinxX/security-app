@@ -11,7 +11,7 @@ export function LoadError({ message, onRetry }: Properties) {
       severity="error"
       action={
         <Button color="inherit" size="small" onClick={onRetry}>
-          Try again
+          Reintentar
         </Button>
       }
     >

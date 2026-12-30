@@ -13,23 +13,23 @@ INSERT INTO recruiters (id, name) VALUES
 AS sample ON DUPLICATE KEY UPDATE name = sample.name;
 
 INSERT INTO clients (id, name) VALUES
-  ('c1', 'Example Dental'),
-  ('c2', 'Example Roofing'),
-  ('c3', 'Example Software'),
+  ('c1', 'Dental Ejemplo'),
+  ('c2', 'Techos Ejemplo'),
+  ('c3', 'Software Ejemplo'),
   ('c4', 'Transportes Ejemplo'),
   ('c5', 'Cafés Ejemplo'),
   ('c6', 'Clínica Ejemplo');
 
 INSERT INTO openings (id, client_id, status, title, city, work_mode, contract, salary_min, salary_max, published_at, description) VALUES
-  ('o1', 'c1', 'open', 'Customer Support Agent', 'Bogotá', 'hybrid', 'indefinite', 2200000, 2800000, NOW() - INTERVAL 2 DAY,
+  ('o1', 'c1', 'open', 'Agente de servicio al cliente', 'Bogotá', 'hybrid', 'indefinite', 2200000, 2800000, NOW() - INTERVAL 2 DAY,
    'Atiende a pacientes por teléfono y chat, agenda citas y resuelve dudas sobre tratamientos.\n\nRequisitos\n- Un año de experiencia en servicio al cliente.\n- Inglés intermedio.'),
-  ('o2', 'c1', 'open', 'Office Assistant', 'Bogotá', 'onsite', 'fixed_term', 1700000, 1900000, NOW() - INTERVAL 6 DAY,
+  ('o2', 'c1', 'open', 'Auxiliar de oficina', 'Bogotá', 'onsite', 'fixed_term', 1700000, 1900000, NOW() - INTERVAL 6 DAY,
    'Apoya la recepción, el archivo y las compras de la oficina.\n\nRequisitos\n- Bachillerato completo.\n- Manejo de hojas de cálculo.'),
-  ('o3', 'c2', 'open', 'Sales Representative', 'Medellín', 'onsite', 'indefinite', 2000000, 4500000, NOW() - INTERVAL 4 DAY,
+  ('o3', 'c2', 'open', 'Representante de ventas', 'Medellín', 'onsite', 'indefinite', 2000000, 4500000, NOW() - INTERVAL 4 DAY,
    'Visita clientes, prepara cotizaciones y acompaña la venta hasta la instalación. El rango incluye comisiones.\n\nRequisitos\n- Experiencia en ventas de campo.\n- Licencia de conducción.'),
-  ('o4', 'c3', 'open', 'Support Engineer', 'Bogotá', 'remote', 'indefinite', 4500000, 6500000, NOW() - INTERVAL 1 DAY,
+  ('o4', 'c3', 'open', 'Ingeniero de soporte', 'Bogotá', 'remote', 'indefinite', 4500000, 6500000, NOW() - INTERVAL 1 DAY,
    'Investiga incidentes de una aplicación web, consulta datos con SQL y trabaja con el equipo de desarrollo.\n\nRequisitos\n- SQL y conocimientos de HTTP.\n- Buena comunicación escrita.'),
-  ('o5', 'c2', 'closed', 'Bookkeeper', 'Medellín', 'onsite', 'services', NULL, NULL, NOW() - INTERVAL 40 DAY,
+  ('o5', 'c2', 'closed', 'Asistente de contabilidad', 'Medellín', 'onsite', 'services', NULL, NULL, NOW() - INTERVAL 40 DAY,
    'Registra facturas y concilia cuentas.'),
   ('o6', 'c4', 'open', 'Conductor de reparto', 'Cali', 'onsite', 'indefinite', 1900000, 2300000, NOW() - INTERVAL 3 HOUR,
    'Entrega pedidos en Cali y Yumbo con vehículo de la empresa.\n\nRequisitos\n- Licencia C1 vigente.\n- Un año de experiencia en reparto.'),
@@ -47,12 +47,12 @@ INSERT INTO openings (id, client_id, status, title, city, work_mode, contract, s
    'Construye pantallas accesibles con React y TypeScript junto a diseño y backend.\n\nRequisitos\n- Dos años con React.\n- Experiencia escribiendo pruebas.');
 
 INSERT INTO candidates (id, name, role, summary, city) VALUES
-  ('k1', 'Lucia Ferro', 'Customer support', 'Six years in phone and chat support.', 'Bogotá'),
-  ('k2', 'Tomas Quill', 'Customer support', 'Led a support team of eight people.', 'Bogotá'),
-  ('k3', 'Naledi Stone', 'Support engineer', '', 'Medellín'),
-  ('k4', 'Ivan Marsh', 'Sales', 'Four years selling home services.', 'Medellín'),
-  ('k5', 'Carla Nube', 'Support engineer', 'Supports web apps and writes SQL.', 'Cali'),
-  ('k6', 'Peter Vale', 'Sales and support', 'Worked in both sales and support.', 'Bogotá')
+  ('k1', 'Lucia Ferro', 'Servicio al cliente', 'Seis años de atención por teléfono y chat.', 'Bogotá'),
+  ('k2', 'Tomas Quill', 'Servicio al cliente', 'Lideró un equipo de soporte de ocho personas.', 'Bogotá'),
+  ('k3', 'Naledi Stone', 'Ingeniería de soporte', '', 'Medellín'),
+  ('k4', 'Ivan Marsh', 'Ventas', 'Cuatro años vendiendo servicios para el hogar.', 'Medellín'),
+  ('k5', 'Carla Nube', 'Ingeniería de soporte', 'Da soporte a aplicaciones web y escribe SQL.', 'Cali'),
+  ('k6', 'Peter Vale', 'Ventas y soporte', 'Trabajó en ventas y en soporte.', 'Bogotá')
 AS sample ON DUPLICATE KEY UPDATE name = sample.name, role = sample.role, summary = sample.summary, city = sample.city;
 
 INSERT INTO applications (id, candidate_id, opening_id, status) VALUES

@@ -1,5 +1,15 @@
 import { sessionStore } from '@/services/session';
 
+/** The server answered with an error, so asking again gives the same. */
+export class ResponseError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 interface RequestOptions {
   readonly body?: unknown;
 }
@@ -51,5 +61,8 @@ export async function request<T>(
 async function errorFrom(response: Response): Promise<Error> {
   const body = (await response.json().catch(() => ({}))) as ErrorBody;
   const parts = [body.message, body.action].flat().filter((part) => part !== undefined);
-  return new Error(parts.join(' ') || 'Algo salió mal. Inténtalo de nuevo.');
+  return new ResponseError(
+    parts.join(' ') || 'Algo salió mal. Inténtalo de nuevo.',
+    response.status,
+  );
 }

@@ -47,7 +47,7 @@ export function CandidateProfileView() {
   return (
     <Stack spacing={2}>
       <Link component={RouterLink} to="/panel" color="textPrimary" underline="hover" sx={{ alignSelf: 'flex-start' }}>
-        ← All candidates
+        ← Todos los candidatos
       </Link>
       {error !== null && <LoadError message={error.message} onRetry={() => void refetch()} />}
       {data === undefined && error === null && <Skeleton variant="rounded" height={480} />}

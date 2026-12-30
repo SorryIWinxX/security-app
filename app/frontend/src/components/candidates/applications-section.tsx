@@ -16,18 +16,18 @@ interface Properties {
 }
 
 const STATUS: Readonly<Record<ApplicationStatus, { label: string; color: ChipProps['color'] }>> = {
-  draft: { label: 'Draft', color: 'warning' },
-  presented: { label: 'Presented', color: 'success' },
-  withdrawn: { label: 'Withdrawn', color: 'default' },
-  submitted: { label: 'Applied', color: 'info' },
-  rejected: { label: 'Rejected', color: 'default' },
+  draft: { label: 'Borrador', color: 'warning' },
+  presented: { label: 'Presentada', color: 'success' },
+  withdrawn: { label: 'Retirada', color: 'default' },
+  submitted: { label: 'Por aceptar', color: 'info' },
+  rejected: { label: 'Rechazada', color: 'default' },
 };
 
 export function ApplicationsSection({ applications, onEditSummary }: Properties) {
   return (
-    <Section title="Applications">
+    <Section title="Postulaciones">
       {applications.length === 0 ? (
-        <Typography color="textSecondary">No applications yet.</Typography>
+        <Typography color="textSecondary">Aún no hay postulaciones.</Typography>
       ) : (
         <Stack component="ul" spacing={1.5} sx={{ m: 0, p: 0, listStyle: 'none' }}>
           {applications.map((application) => (
@@ -56,7 +56,7 @@ function ApplicationCard({
   const accept = useAcceptApplication();
   const reject = useRejectApplication();
   const busy = [present, withdraw, accept, reject].some(({ isPending }) => isPending);
-  const when = new Date(updatedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Date(updatedAt).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <Box
@@ -75,7 +75,7 @@ function ApplicationCard({
           <Typography sx={{ fontWeight: 500, fontSize: '1.125rem' }}>{opening.title}</Typography>
           <Typography variant="body2" color="textSecondary">
             {opening.client.name} · {when}
-            {updatedBy !== null && ` by ${updatedBy.name}`}
+            {updatedBy !== null && ` por ${updatedBy.name}`}
           </Typography>
         </Box>
         <Chip size="small" {...STATUS[status]} />
@@ -92,7 +92,7 @@ function ApplicationCard({
               accept.mutate(application);
             }}
           >
-            Accept
+            Aceptar
           </Button>
           <Button
             variant="outlined"
@@ -103,7 +103,7 @@ function ApplicationCard({
               reject.mutate(application);
             }}
           >
-            Reject
+            Rechazar
           </Button>
         </Stack>
       )}
@@ -119,12 +119,12 @@ function ApplicationCard({
                 present.mutate(application);
               }}
             >
-              Present to client
+              Presentar al cliente
             </Button>
           )}
           {presentBlock?.code === 'SUMMARY_MISSING' && (
             <Button variant="contained" size="small" onClick={onEditSummary}>
-              Add summary
+              Añadir resumen
             </Button>
           )}
           <Button
@@ -136,7 +136,7 @@ function ApplicationCard({
               withdraw.mutate(application);
             }}
           >
-            Withdraw
+            Retirar
           </Button>
         </Stack>
       )}

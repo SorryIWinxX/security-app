@@ -15,11 +15,11 @@ export class Block {
   @ApiProperty({ enum: BLOCK_CODES })
   readonly code!: (typeof BLOCK_CODES)[number];
 
-  @ApiProperty({ example: 'Tomas Quill is reserved for Example Dental.' })
+  @ApiProperty({ example: 'Tomas Quill tiene una reserva con Dental Ejemplo.' })
   readonly message!: string;
 
   @ApiProperty({
-    example: 'To free them, withdraw their presented application: Customer Support Agent.',
+    example: 'Para liberar el perfil, retira esta postulación presentada: Agente de servicio al cliente.',
   })
   readonly action!: string;
 

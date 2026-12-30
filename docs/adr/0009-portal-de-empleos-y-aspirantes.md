@@ -20,4 +20,4 @@ La app solo servía a reclutadores. Al abrir el registro al público, cualquiera
 - Un reclutador ve a todos los candidatos, no solo a los de sus vacantes. Las vacantes aún no tienen dueño.
 - Al eliminar una cuenta se pierde el historial de esa candidatura. Las copias de seguridad quedan fuera de este alcance.
 - La migración no se puede deshacer: volver atrás exige restaurar una copia.
-- El portal está en español y el panel de reclutadores sigue en inglés.
+- Toda la interfaz y sus mensajes están en español; el código y la API siguen en inglés.

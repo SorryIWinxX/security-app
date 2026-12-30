@@ -11,34 +11,34 @@ import {
 export function useAddApplication(candidate: Candidate) {
   return useWrite(
     (opening: Opening) => addApplication(candidate.id, opening.id),
-    (opening) => `${candidate.name} was added to ${opening.title} as a draft.`,
+    (opening) => `${candidate.name} quedó en borrador para ${opening.title}.`,
   );
 }
 
 export function useAcceptApplication() {
   return useWrite(
     (application: Application) => acceptApplication(application.id),
-    ({ opening }) => `Accepted for ${opening.title} as a draft.`,
+    ({ opening }) => `Aceptada para ${opening.title}. Quedó en borrador.`,
   );
 }
 
 export function useRejectApplication() {
   return useWrite(
     (application: Application) => rejectApplication(application.id),
-    ({ opening }) => `Rejected for ${opening.title}.`,
+    ({ opening }) => `Rechazada para ${opening.title}.`,
   );
 }
 
 export function usePresentApplication() {
   return useWrite(
     (application: Application) => presentApplication(application.id),
-    ({ opening }) => `Presented to ${opening.client.name} for ${opening.title}.`,
+    ({ opening }) => `Presentada a ${opening.client.name} para ${opening.title}.`,
   );
 }
 
 export function useWithdrawApplication() {
   return useWrite(
     (application: Application) => withdrawApplication(application.id),
-    ({ opening }) => `Withdrawn from ${opening.title}.`,
+    ({ opening }) => `Retirada de ${opening.title}.`,
   );
 }

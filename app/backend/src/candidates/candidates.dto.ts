@@ -28,8 +28,8 @@ export class UpdateSummaryDto {
   @ApiProperty({ minLength: 1, maxLength: 2000 })
   @Transform(trim)
   @IsString()
-  @IsNotEmpty({ message: 'Write a summary.' })
-  @MaxLength(2000, { message: 'The summary can have 2000 characters at most.' })
+  @IsNotEmpty({ message: 'Escribe un resumen.' })
+  @MaxLength(2000, { message: 'El resumen puede tener máximo 2000 caracteres.' })
   summary!: string;
 }
 

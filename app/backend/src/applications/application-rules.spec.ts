@@ -68,7 +68,7 @@ describe('checkAdd', () => {
     ]);
     expect(block).toMatchObject({
       code: 'RESERVED',
-      message: 'Ana is reserved for Client c1.',
+      message: 'Ana tiene una reserva con Client c1.',
       applicationIds: ['dental-presented', 'dental-office-presented'],
     });
   });
