@@ -12,7 +12,7 @@ Módulo escrito desde cero para el escenario ficticio FleetSec. **Nunca se ha de
 
 ## Uso
 
-Hace falta Docker y Checkov; Terraform corre en su imagen oficial. Desde la raíz del repositorio:
+Solo hace falta Docker: Terraform y Checkov corren en sus imágenes oficiales. Desde la raíz del repositorio:
 
 ```bash
 ./terraform/verify.sh

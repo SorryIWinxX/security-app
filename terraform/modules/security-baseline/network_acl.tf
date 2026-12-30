@@ -53,6 +53,8 @@ locals {
 }
 
 resource "aws_network_acl" "tier" {
+  # checkov:skip=CKV2_AWS_1: subnet_ids attaches each NACL to its subnets; Checkov does not follow the list through the local | 2026-12-29 | SorryIWinxX
+
   for_each = local.nacl_rules
 
   vpc_id     = aws_vpc.this.id

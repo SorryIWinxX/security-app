@@ -19,6 +19,10 @@ resource "aws_s3_account_public_access_block" "this" {
 }
 
 resource "aws_s3_bucket" "this" {
+  # checkov:skip=CKV2_AWS_62: no process reacts to new objects; CloudTrail and GuardDuty S3 Protection watch the access | 2026-12-29 | SorryIWinxX
+  # checkov:skip=CKV_AWS_144: the module covers one region; losing the whole region is an accepted risk and the buckets are versioned | 2026-12-29 | SorryIWinxX
+  # checkov:skip=CKV_AWS_145: data, frontend, logs and config use a CMK; access uses SSE-S3 because S3 and ALB logs do not support SSE-KMS | 2026-12-29 | SorryIWinxX
+
   for_each = local.bucket_names
 
   bucket              = each.value

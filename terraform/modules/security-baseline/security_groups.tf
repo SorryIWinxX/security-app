@@ -37,6 +37,8 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_service" {
 }
 
 resource "aws_security_group" "service" {
+  # checkov:skip=CKV2_AWS_5: aws_ecs_service.service uses the group of every service; Checkov does not follow it for a service without a load balancer | 2026-12-29 | SorryIWinxX
+
   for_each = var.services
 
   name        = "${var.name}-svc-${each.key}"
