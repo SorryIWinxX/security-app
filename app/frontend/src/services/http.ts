@@ -24,7 +24,7 @@ interface ErrorBody {
  * @since 1.0.0
  */
 export async function request<T>(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   path: string,
   { body }: RequestOptions = {},
 ): Promise<T> {
@@ -37,7 +37,7 @@ export async function request<T>(
   try {
     response = await fetch(`/api${path}`, { method, headers, body: JSON.stringify(body) });
   } catch {
-    throw new Error('Could not reach the server. Check your connection and try again.');
+    throw new Error('No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
   }
   // A late answer to an old token must not close a newer session.
   if (response.status === 401 && token !== null && token === sessionStore.get().token) {
@@ -51,5 +51,5 @@ export async function request<T>(
 async function errorFrom(response: Response): Promise<Error> {
   const body = (await response.json().catch(() => ({}))) as ErrorBody;
   const parts = [body.message, body.action].flat().filter((part) => part !== undefined);
-  return new Error(parts.join(' ') || 'Something went wrong. Try again.');
+  return new Error(parts.join(' ') || 'Algo salió mal. Inténtalo de nuevo.');
 }

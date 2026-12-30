@@ -4,6 +4,8 @@ const WINDOW_MS = 15 * 60 * 1000;
 export const ATTEMPTS_PER_ACCOUNT = 5;
 /** Higher than the account's: people in one office, or behind Docker, share an address. */
 export const ATTEMPTS_PER_IP = 20;
+/** Accounts that one address can create. Each one costs a password hash and a row. */
+export const SIGN_UPS_PER_IP = 10;
 /** Limits the memory that an attack with many addresses can use. */
 const MAX_COUNTERS = 10_000;
 
@@ -35,6 +37,15 @@ export class LoginThrottle {
     if (byAccount.attempts >= ATTEMPTS_PER_ACCOUNT) return secondsUntil(byAccount, now);
     byIp.attempts += 1;
     byAccount.attempts += 1;
+    return 0;
+  }
+
+  /** Counts a new account. Returns 0 if it can go on, or the seconds to wait. */
+  takeSignUp(ip: string): number {
+    const now = Date.now();
+    const counter = this.counter(`signup:${ip}`, now);
+    if (counter.attempts >= SIGN_UPS_PER_IP) return secondsUntil(counter, now);
+    counter.attempts += 1;
     return 0;
   }
 

@@ -10,5 +10,11 @@
     "role": "recruiter",
     "recruiterId": "r2",
     "passwordVariable": "DEMO_RECRUITER_PASSWORD"
+  },
+  {
+    "email": "lucia@example.com",
+    "role": "candidate",
+    "candidateId": "k1",
+    "passwordVariable": "DEMO_CANDIDATE_PASSWORD"
   }
 ]

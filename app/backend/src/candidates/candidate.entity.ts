@@ -19,4 +19,8 @@ export class Candidate {
   @ApiProperty()
   @Column({ type: 'text' })
   summary!: string;
+
+  @ApiProperty()
+  @Column()
+  city!: string;
 }

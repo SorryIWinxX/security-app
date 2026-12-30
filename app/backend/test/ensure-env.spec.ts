@@ -12,6 +12,7 @@ const NAMES = [
   'JWT_SECRET',
   'DEMO_ADMIN_PASSWORD',
   'DEMO_RECRUITER_PASSWORD',
+  'DEMO_CANDIDATE_PASSWORD',
 ];
 
 let folder: string;

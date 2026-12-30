@@ -12,6 +12,7 @@ import { User } from './user.entity';
 @Module({
   imports: [TypeOrmModule.forFeature([User]), JwtModule.registerAsync({ useFactory: jwtOptions })],
   controllers: [AuthController],
+  exports: [AuthService],
   // APP_GUARD applies to the whole application, not only to this module.
   providers: [AuthService, LoginThrottle, { provide: APP_GUARD, useClass: AuthGuard }],
 })

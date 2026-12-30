@@ -5,7 +5,8 @@ import { DATABASE_FOLDER } from '../database/run-sql-file';
 import { hashPassword, verifyPassword } from './password';
 import { User } from './user.entity';
 
-type DemoUser = Pick<User, 'email' | 'role' | 'recruiterId'> & { readonly passwordVariable: string };
+type DemoUser = Pick<User, 'email' | 'role'> &
+  Partial<Pick<User, 'recruiterId' | 'candidateId'>> & { readonly passwordVariable: string };
 
 /** Accounts for local use, with the name of the variable that holds each password. */
 export async function demoUsers(): Promise<readonly DemoUser[]> {
@@ -16,7 +17,7 @@ export async function demoUsers(): Promise<readonly DemoUser[]> {
  * Creates the demo accounts, or updates the ones whose password or role is not the expected
  * one. An account without a password in the environment is skipped, so a real deployment has none.
  *
- * @param dataSource Database that already has the sample recruiters.
+ * @param dataSource Database that already has the sample recruiters and candidates.
  *
  * @author Daniel Fernando La Rotta Peña
  * @version 2026-12-28
@@ -24,7 +25,7 @@ export async function demoUsers(): Promise<readonly DemoUser[]> {
  */
 export async function saveDemoUsers(dataSource: DataSource): Promise<void> {
   const users = dataSource.getRepository(User);
-  for (const { email, role, recruiterId, passwordVariable } of await demoUsers()) {
+  for (const { email, role, recruiterId, candidateId, passwordVariable } of await demoUsers()) {
     const password = process.env[passwordVariable];
     if (!password) continue;
     if (password.length < 12) throw new Error(`${passwordVariable} needs at least 12 characters.`);
@@ -34,7 +35,7 @@ export async function saveDemoUsers(dataSource: DataSource): Promise<void> {
     });
     if (saved?.role === role && (await verifyPassword(password, saved.passwordHash))) continue;
     const passwordHash = await hashPassword(password);
-    if (saved === null) await users.insert({ email, role, recruiterId, passwordHash });
+    if (saved === null) await users.insert({ email, role, recruiterId, candidateId, passwordHash });
     else await users.update(saved.id, { role, passwordHash });
   }
 }

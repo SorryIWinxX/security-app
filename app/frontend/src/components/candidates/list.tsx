@@ -65,7 +65,7 @@ function CandidateCard({ candidate: { id, name, role, summary } }: { readonly ca
     <Box component="li" sx={{ display: 'flex' }}>
       <ButtonBase
         component={Link}
-        to={`/candidates/${id}`}
+        to={`/panel/candidates/${id}`}
         aria-label={name}
         aria-describedby={`about-${id}`}
         sx={{

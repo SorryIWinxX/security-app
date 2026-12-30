@@ -3,7 +3,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { withLockedCandidate } from '../candidates/candidate-lock';
 import type { Candidate } from '../candidates/candidate.entity';
 import { Opening } from '../openings/opening.entity';
-import { checkAdd, checkPresent, checkWithdraw } from './application-rules';
+import { checkAccept, checkAdd, checkPresent, checkReject, checkWithdraw } from './application-rules';
 import { Application, type ApplicationStatus } from './application.entity';
 import type { SavedApplication } from './applications.dto';
 import type { Block } from './block';
@@ -31,6 +31,16 @@ export class ApplicationsService {
       });
       return { id, status };
     });
+  }
+
+  accept(id: string, recruiterId: string): Promise<SavedApplication> {
+    return this.changeStatus(id, 'draft', recruiterId, checkAccept);
+  }
+
+  reject(id: string, recruiterId: string): Promise<SavedApplication> {
+    return this.changeStatus(id, 'rejected', recruiterId, (_candidate, application) =>
+      checkReject(application),
+    );
   }
 
   present(id: string, recruiterId: string): Promise<SavedApplication> {

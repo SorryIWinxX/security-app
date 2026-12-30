@@ -6,6 +6,7 @@ const BLOCK_CODES = [
   'RESERVED',
   'SUMMARY_MISSING',
   'NOT_A_DRAFT',
+  'NOT_SUBMITTED',
   'ALREADY_WITHDRAWN',
 ] as const;
 

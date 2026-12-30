@@ -56,6 +56,7 @@ describe('login', () => {
       email: DANA,
       role: 'admin',
       recruiter: { id: 'r1', name: 'Dana' },
+      candidate: null,
     });
   });
 
@@ -118,7 +119,7 @@ describe('tokens', () => {
 });
 
 describe('access', () => {
-  it('needs a token in every documented route, except login and health', async () => {
+  it('needs a token in every documented route, except the public ones', async () => {
     const docs = await app.anonymous.get('/api/docs-json').expect(200);
     const { paths, components, security } = docs.body as {
       paths: Record<string, Record<string, { security?: object[] }>>;
@@ -133,12 +134,19 @@ describe('access', () => {
       for (const [method, operation] of Object.entries(operations)) {
         const agent = app.anonymous;
         const url = path.replace('{id}', 'a1');
-        const { status } = await agent[method as 'get' | 'post' | 'patch'](url);
+        const { status } = await agent[method as 'get' | 'post' | 'patch' | 'put' | 'delete'](url);
         if (status !== 401) open.push(path);
         expect([path, operation.security]).toEqual([path, status === 401 ? undefined : []]);
       }
     }
-    expect(open.sort()).toEqual(['/api/auth/login', '/api/health']);
+    expect(open.sort()).toEqual([
+      '/api/auth/login',
+      '/api/auth/signup',
+      '/api/health',
+      '/api/jobs',
+      '/api/jobs/cities',
+      '/api/jobs/{id}',
+    ]);
   });
 
   it('lets only an admin reset the sample data, and logins survive it', async () => {
@@ -173,7 +181,7 @@ it('updates a demo account that changed, and never creates it twice', async () =
     await saveDemoUsers(app.dataSource);
   }
   expect(await app.dataSource.query('SELECT COUNT(*) AS total FROM users')).toMatchObject([
-    { total: '2' },
+    { total: '3' },
   ]);
 });
 

@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth.module';
 import { CandidatesModule } from './candidates/candidates.module';
 import { databaseOptions } from './database/database-options';
 import { HealthController } from './health/health.controller';
+import { JobsModule } from './jobs/jobs.module';
+import { MeModule } from './me/me.module';
 import { RecruitersModule } from './recruiters/recruiters.module';
 import { SampleDataModule } from './sample-data/sample-data.module';
 
@@ -22,6 +24,8 @@ import { SampleDataModule } from './sample-data/sample-data.module';
     RecruitersModule,
     CandidatesModule,
     ApplicationsModule,
+    JobsModule,
+    MeModule,
     SampleDataModule,
   ],
   controllers: [HealthController],

@@ -7,6 +7,7 @@ import { Opening } from '../openings/opening.entity';
 import { Recruiter } from '../recruiters/recruiter.entity';
 import { InitialSchema1766620800000 } from './1766620800000-initial-schema';
 import { Users1798416000000 } from './1798416000000-users';
+import { Portal1798588800000 } from './1798588800000-portal';
 
 /** DATABASE_NAME replaces the database in the URL: hosts often hand out a URL to a system one. */
 function databaseUrl(): string {
@@ -26,7 +27,7 @@ export function databaseOptions(): DataSourceOptions {
     ...(process.env.DATABASE_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}),
     timezone: 'Z',
     entities: [Recruiter, Client, Opening, Candidate, Application, User],
-    migrations: [InitialSchema1766620800000, Users1798416000000],
+    migrations: [InitialSchema1766620800000, Users1798416000000, Portal1798588800000],
     migrationsRun: true,
   };
 }

@@ -8,8 +8,7 @@ import {
   ApiOperation,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../auth/auth.decorators';
-import { User } from '../auth/user.entity';
+import { CurrentRecruiterId } from '../auth/auth.decorators';
 import { AddApplicationDto, SavedApplication } from './applications.dto';
 import { ApplicationsService } from './applications.service';
 import { Block } from './block';
@@ -27,24 +26,40 @@ export class ApplicationsController {
   @ApiCreatedResponse({ type: SavedApplication })
   add(
     @Body() body: AddApplicationDto,
-    @CurrentUser() user: User,
+    @CurrentRecruiterId() recruiterId: string,
   ): Promise<SavedApplication> {
-    return this.applications.add(body.candidateId, body.openingId, user.recruiterId);
+    return this.applications.add(body.candidateId, body.openingId, recruiterId);
+  }
+
+  @Post(':id/accept')
+  @ApiOperation({ summary: 'Accept what a person sent: it becomes a draft' })
+  @HttpCode(200)
+  @ApiOkResponse({ type: SavedApplication })
+  accept(@Param('id') id: string, @CurrentRecruiterId() recruiterId: string): Promise<SavedApplication> {
+    return this.applications.accept(id, recruiterId);
+  }
+
+  @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject what a person sent' })
+  @HttpCode(200)
+  @ApiOkResponse({ type: SavedApplication })
+  reject(@Param('id') id: string, @CurrentRecruiterId() recruiterId: string): Promise<SavedApplication> {
+    return this.applications.reject(id, recruiterId);
   }
 
   @Post(':id/present')
   @ApiOperation({ summary: 'Present a draft to the client' })
   @HttpCode(200)
   @ApiOkResponse({ type: SavedApplication })
-  present(@Param('id') id: string, @CurrentUser() user: User): Promise<SavedApplication> {
-    return this.applications.present(id, user.recruiterId);
+  present(@Param('id') id: string, @CurrentRecruiterId() recruiterId: string): Promise<SavedApplication> {
+    return this.applications.present(id, recruiterId);
   }
 
   @Post(':id/withdraw')
   @ApiOperation({ summary: 'Withdraw an application' })
   @HttpCode(200)
   @ApiOkResponse({ type: SavedApplication })
-  withdraw(@Param('id') id: string, @CurrentUser() user: User): Promise<SavedApplication> {
-    return this.applications.withdraw(id, user.recruiterId);
+  withdraw(@Param('id') id: string, @CurrentRecruiterId() recruiterId: string): Promise<SavedApplication> {
+    return this.applications.withdraw(id, recruiterId);
   }
 }

@@ -17,7 +17,8 @@ export function useLogIn() {
   });
 }
 
-/** The account that is logged in. */
+/** The account that is logged in; without a session it does not ask. */
 export function useAccount() {
-  return useQuery({ queryKey: ['account'], queryFn: getAccount });
+  const { token } = useSession();
+  return useQuery({ queryKey: ['account'], queryFn: getAccount, enabled: token !== null });
 }

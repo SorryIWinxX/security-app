@@ -2,7 +2,12 @@ import { Box, Button, Chip, type ChipProps, Stack, Typography } from '@mui/mater
 import { applicationAnchor } from '@/components/candidates/application-anchor';
 import { BlockNotice } from '@/components/ui/block-notice';
 import { Section } from '@/components/ui/section';
-import { usePresentApplication, useWithdrawApplication } from '@/hooks/use-applications';
+import {
+  useAcceptApplication,
+  usePresentApplication,
+  useRejectApplication,
+  useWithdrawApplication,
+} from '@/hooks/use-applications';
 import type { Application, ApplicationStatus } from '@/models/candidate';
 
 interface Properties {
@@ -14,6 +19,8 @@ const STATUS: Readonly<Record<ApplicationStatus, { label: string; color: ChipPro
   draft: { label: 'Draft', color: 'warning' },
   presented: { label: 'Presented', color: 'success' },
   withdrawn: { label: 'Withdrawn', color: 'default' },
+  submitted: { label: 'Applied', color: 'info' },
+  rejected: { label: 'Rejected', color: 'default' },
 };
 
 export function ApplicationsSection({ applications, onEditSummary }: Properties) {
@@ -46,7 +53,9 @@ function ApplicationCard({
   const present = usePresentApplication();
   const withdraw = useWithdrawApplication();
   const { id, opening, status, presentBlock, updatedAt, updatedBy } = application;
-  const busy = present.isPending || withdraw.isPending;
+  const accept = useAcceptApplication();
+  const reject = useRejectApplication();
+  const busy = [present, withdraw, accept, reject].some(({ isPending }) => isPending);
   const when = new Date(updatedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
@@ -72,7 +81,33 @@ function ApplicationCard({
         <Chip size="small" {...STATUS[status]} />
       </Box>
       {status === 'draft' && presentBlock !== null && <BlockNotice block={presentBlock} />}
-      {status !== 'withdrawn' && (
+      {status === 'submitted' && (
+        <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+          <Button
+            variant="contained"
+            size="small"
+            loading={accept.isPending}
+            disabled={busy}
+            onClick={() => {
+              accept.mutate(application);
+            }}
+          >
+            Accept
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            loading={reject.isPending}
+            disabled={busy}
+            onClick={() => {
+              reject.mutate(application);
+            }}
+          >
+            Reject
+          </Button>
+        </Stack>
+      )}
+      {(status === 'draft' || status === 'presented') && (
         <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
           {status === 'draft' && presentBlock === null && (
             <Button

@@ -3,6 +3,7 @@ export interface Candidate {
   readonly name: string;
   readonly role: string;
   readonly summary: string;
+  readonly city: string;
 }
 
 /** Why an action is not allowed and what to do about it, as decided by the server. */
@@ -21,7 +22,7 @@ export interface Opening {
 
 export type OpeningOption = Opening & { readonly addBlock: Block | null };
 
-export type ApplicationStatus = 'draft' | 'presented' | 'withdrawn';
+export type ApplicationStatus = 'draft' | 'presented' | 'withdrawn' | 'submitted' | 'rejected';
 
 export interface Application {
   readonly id: string;

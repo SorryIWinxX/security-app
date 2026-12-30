@@ -18,6 +18,7 @@ const wanted = [
   ['JWT_SECRET', random(32)],
   ['DEMO_ADMIN_PASSWORD', random(12)],
   ['DEMO_RECRUITER_PASSWORD', random(12)],
+  ['DEMO_CANDIDATE_PASSWORD', random(12)],
 ];
 
 // An empty value counts as missing: the last line with a name wins.

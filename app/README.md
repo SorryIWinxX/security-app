@@ -1,7 +1,8 @@
 # Candidate openings
 
-A recruiter adds a candidate to a job opening from the candidate's profile, and always sees why
-a candidate can't be added.
+A public job board, in Spanish, where people look for a job, apply and follow each application;
+and a panel where a recruiter accepts them, presents them to a client, and always sees why a
+candidate can't be added.
 
 React + MUI, NestJS + TypeORM, MySQL.
 
@@ -18,7 +19,8 @@ npm run demo:users   # in another terminal: the emails and passwords to log in
 | Account            | Role        | Can                                        |
 | ------------------ | ----------- | ------------------------------------------ |
 | `dana@example.com` | `admin`     | everything, and reset the sample data      |
-| `omar@example.com` | `recruiter` | search, edit, add, present and withdraw    |
+| `omar@example.com` | `recruiter` | search, edit, accept, present and withdraw |
+| `lucia@example.com` | `candidate` | apply, follow and withdraw their own, edit their profile |
 
 The passwords exist only in your `.env`. After changing one there, start again to apply it.
 
@@ -80,12 +82,29 @@ for each other. Without the lock, the concurrency tests fail.
 and opening. MySQL has no partial indexes, so it uses a generated column that is `NULL` for
 withdrawn applications.
 
+## The job board
+
+| Page | Who | What |
+| --- | --- | --- |
+| `/` and `/empleos` | anyone | search open jobs by text, city, work mode and contract |
+| `/registro`, `/ingresar` | anyone | create an applicant account, or log in with any account |
+| `/mis-postulaciones`, `/mi-perfil` | applicants | their applications and data |
+| `/panel` | staff | the recruiters' panel |
+
+An application starts as `submitted`. A recruiter accepts it, and it becomes a draft that follows
+the rules above, or rejects it. Like a draft, it reserves nobody.
+
+After updating an older copy, press **Reset sample data** once to load the jobs of the board.
+
 ## Security
 
 The reasons are in [ADR 0005](../docs/adr/0005-autenticacion-jwt.md).
 
 - **Every `/api` route needs a token,** except the login and `GET /api/health`. One global guard
   denies by default, and a test checks every route in the OpenAPI document.
+- **A route without `@Roles()` is only for staff,** so a new one is never open to applicants by
+  mistake. Applicant routes take the candidate from the account, never from the request. See
+  [ADR 0009](../docs/adr/0009-portal-de-empleos-y-aspirantes.md).
 - **The token only says which account it is.** It lasts 30 minutes. The role is read from the
   database on each request, so a change applies at once.
 - **Failed logins are limited** to 5 per account and 20 per address every 15 minutes, then `429`

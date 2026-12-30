@@ -10,9 +10,12 @@ import { type AuthenticatedRequest, PUBLIC_KEY, ROLES_KEY } from './auth.decorat
 import { AuthService } from './auth.service';
 import type { UserRole } from './user.entity';
 
+/** Who can use a route that does not say it. A new route is never open to applicants by mistake. */
+const STAFF: readonly UserRole[] = ['recruiter', 'admin'];
+
 /**
  * Runs before every route. It denies by default: a new route needs a token unless it says
- * `@Public()`. The role comes from the database, not from the token, so a change applies at once.
+ * `@Public()`, and a staff account unless it says `@Roles()`. The role comes from the database, not from the token, so a change applies at once.
  *
  * @author Daniel Fernando La Rotta Peña
  * @version 2026-12-28
@@ -35,8 +38,9 @@ export class AuthGuard implements CanActivate {
     if (user === null) throw new UnauthorizedException('Log in to continue.');
     request.user = user;
 
-    const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES_KEY, targets);
-    if (roles !== undefined && !roles.includes(user.role)) {
+    const roles =
+      this.reflector.getAllAndOverride<readonly UserRole[] | undefined>(ROLES_KEY, targets) ?? STAFF;
+    if (!roles.includes(user.role)) {
       throw new ForbiddenException('Your account cannot do this.');
     }
     return true;

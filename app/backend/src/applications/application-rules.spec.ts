@@ -1,12 +1,25 @@
 import type { Candidate } from '../candidates/candidate.entity';
 import type { Opening, OpeningStatus } from '../openings/opening.entity';
-import { checkAdd, checkPresent, checkWithdraw } from './application-rules';
+import { checkAccept, checkAdd, checkPresent, checkReject, checkWithdraw } from './application-rules';
 import type { Application, ApplicationStatus } from './application.entity';
 
-const candidate: Candidate = { id: 'k', name: 'Ana', role: 'Sales', summary: 'Sells.' };
+const candidate: Candidate = { id: 'k', name: 'Ana', role: 'Sales', summary: 'Sells.', city: 'Cali' };
 
 function opening(id: string, clientId: string, status: OpeningStatus = 'open'): Opening {
-  return { id, clientId, client: { id: clientId, name: `Client ${clientId}` }, title: id, status };
+  return {
+    id,
+    clientId,
+    client: { id: clientId, name: `Client ${clientId}` },
+    title: id,
+    status,
+    city: 'Cali',
+    workMode: 'onsite',
+    contract: 'indefinite',
+    salaryMin: null,
+    salaryMax: null,
+    description: null,
+    publishedAt: new Date(0),
+  };
 }
 
 function application(target: Opening, status: ApplicationStatus): Application {
@@ -37,7 +50,7 @@ describe('checkAdd', () => {
     expect(checkAdd(candidate, closed, [])).toMatchObject({ code: 'OPENING_CLOSED' });
   });
 
-  it.each(['draft', 'presented'] as const)('blocks a second application when one is %s', (status) => {
+  it.each(['draft', 'presented', 'submitted'] as const)('blocks a second application when one is %s', (status) => {
     expect(checkAdd(candidate, dental, [application(dental, status)])).toMatchObject({
       code: 'ALREADY_ACTIVE',
       applicationIds: [`dental-${status}`],
@@ -98,7 +111,7 @@ describe('checkPresent', () => {
     });
   });
 
-  it.each(['presented', 'withdrawn'] as const)('blocks an application already %s', (status) => {
+  it.each(['presented', 'withdrawn', 'submitted', 'rejected'] as const)('blocks an application already %s', (status) => {
     const other = application(dental, status);
     expect(checkPresent(candidate, other, [other])).toMatchObject({ code: 'NOT_A_DRAFT' });
   });
@@ -111,5 +124,35 @@ describe('checkWithdraw', () => {
     expect(checkWithdraw(application(dental, 'withdrawn'))).toMatchObject({
       code: 'ALREADY_WITHDRAWN',
     });
+  });
+});
+
+describe('what a person sent', () => {
+  const sent = application(roofing, 'submitted');
+
+  it('can be accepted or rejected', () => {
+    expect(checkAccept(candidate, sent, [sent])).toBeNull();
+    expect(checkReject(sent)).toBeNull();
+  });
+
+  it('cannot be accepted while another client has the candidate, but can be rejected', () => {
+    const presented = application(dental, 'presented');
+    expect(checkAccept(candidate, sent, [sent, presented])).toMatchObject({ code: 'RESERVED' });
+    expect(checkReject(sent)).toBeNull();
+  });
+
+  it('cannot be accepted once the opening is closed', () => {
+    const late = application(closed, 'submitted');
+    expect(checkAccept(candidate, late, [late])).toMatchObject({ code: 'OPENING_CLOSED' });
+  });
+
+  it.each(['draft', 'presented', 'withdrawn', 'rejected'] as const)('is not a %s one', (status) => {
+    const other = application(roofing, status);
+    expect(checkAccept(candidate, other, [other])).toMatchObject({ code: 'NOT_SUBMITTED' });
+    expect(checkReject(other)).toMatchObject({ code: 'NOT_SUBMITTED' });
+  });
+
+  it('leaves the opening free for another try after a rejection', () => {
+    expect(checkAdd(candidate, roofing, [application(roofing, 'rejected')])).toBeNull();
   });
 });

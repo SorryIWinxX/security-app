@@ -17,7 +17,7 @@ export class TestApp {
     readonly dataSource: DataSource,
   ) {}
 
-  /** Tokens by recruiter: r1 is Dana, an admin, and r2 is Omar, a recruiter. */
+  /** Tokens by person: r1 is Dana, an admin; r2 is Omar, a recruiter; k1 is Lucia, an applicant. */
   readonly tokens: Record<string, string> = {};
 
   static async start(): Promise<TestApp> {
@@ -42,9 +42,9 @@ export class TestApp {
     // Listen once: otherwise supertest opens a server per request and requests do not overlap.
     await app.listen(0);
     const testApp = new TestApp(app, app.get(DataSource));
-    for (const { email, recruiterId, passwordVariable } of await demoUsers()) {
+    for (const { email, recruiterId, candidateId, passwordVariable } of await demoUsers()) {
       const response = await testApp.logIn(email, process.env[passwordVariable]).expect(200);
-      testApp.tokens[recruiterId] = (response.body as { accessToken: string }).accessToken;
+      testApp.tokens[recruiterId ?? candidateId ?? ''] = (response.body as { accessToken: string }).accessToken;
     }
     return testApp;
   }
@@ -62,9 +62,9 @@ export class TestApp {
     return request(this.app.getHttpServer());
   }
 
-  /** Requests as a recruiter; Dana, who is an admin, unless another one is given. */
-  as(recruiterId = 'r1') {
-    return this.withToken(this.tokens[recruiterId] ?? '');
+  /** Requests as a person; Dana, who is an admin, unless another one is given. */
+  as(id = 'r1') {
+    return this.withToken(this.tokens[id] ?? '');
   }
 
   withToken(token: string) {
@@ -73,6 +73,18 @@ export class TestApp {
 
   logIn(email: string, password: unknown) {
     return this.anonymous.post('/api/auth/login').send({ email, password });
+  }
+
+  signUp(changes: object = {}) {
+    return this.anonymous.post('/api/auth/signup').send({
+      email: 'nora@example.com',
+      password: 'a long password',
+      name: 'Nora Prueba',
+      role: 'Auxiliar contable',
+      city: 'Cali',
+      acceptsDataPolicy: true,
+      ...changes,
+    });
   }
 
   async profile(candidateId: string): Promise<CandidateProfile> {

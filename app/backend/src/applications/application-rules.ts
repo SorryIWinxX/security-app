@@ -1,6 +1,6 @@
 import type { Candidate } from '../candidates/candidate.entity';
 import type { Opening } from '../openings/opening.entity';
-import type { Application } from './application.entity';
+import { type Application, isActive } from './application.entity';
 import type { Block } from './block';
 
 function closedBlock(opening: Opening): Block | null {
@@ -53,15 +53,16 @@ export function checkAdd(
   const closed = closedBlock(opening);
   if (closed !== null) return closed;
   const active = applications.find(
-    ({ openingId, status }) => openingId === opening.id && status !== 'withdrawn',
+    (application) => application.openingId === opening.id && isActive(application),
   );
   if (active !== undefined) {
     return {
       code: 'ALREADY_ACTIVE',
-      message:
-        active.status === 'draft'
-          ? `${candidate.name} already has a draft here.`
-          : `${candidate.name} is already presented here.`,
+      message: {
+        draft: `${candidate.name} already has a draft here.`,
+        presented: `${candidate.name} is already presented here.`,
+        submitted: `${candidate.name} already applied here.`,
+      }[active.status as 'draft' | 'presented' | 'submitted'],
       action: 'Continue with the existing application.',
       applicationIds: [active.id],
     };
@@ -90,10 +91,12 @@ export function checkPresent(
     return {
       code: 'NOT_A_DRAFT',
       message: `This application is already ${application.status}.`,
-      action:
-        application.status === 'withdrawn'
-          ? 'Add the candidate to the opening again.'
-          : 'Nothing else to do: the client can see it.',
+      action: {
+        presented: 'Nothing else to do: the client can see it.',
+        submitted: 'Accept it first.',
+        withdrawn: 'Add the candidate to the opening again.',
+        rejected: 'Add the candidate to the opening again.',
+      }[application.status],
       applicationIds: [application.id],
     };
   }
@@ -111,11 +114,34 @@ export function checkPresent(
   return null;
 }
 
+/** Accepting makes a draft, so the rules of a draft apply: open, and not reserved elsewhere. */
+export function checkAccept(
+  candidate: Candidate,
+  application: Application,
+  applications: readonly Application[],
+): Block | null {
+  return (
+    checkReject(application) ??
+    closedBlock(application.opening) ??
+    reservedBlock(candidate, application.opening, applications)
+  );
+}
+
+export function checkReject(application: Application): Block | null {
+  if (application.status === 'submitted') return null;
+  return {
+    code: 'NOT_SUBMITTED',
+    message: `This application is already ${application.status}.`,
+    action: 'Nothing else to do.',
+    applicationIds: [application.id],
+  };
+}
+
 export function checkWithdraw(application: Application): Block | null {
-  if (application.status !== 'withdrawn') return null;
+  if (isActive(application)) return null;
   return {
     code: 'ALREADY_WITHDRAWN',
-    message: 'This application was already withdrawn.',
+    message: `This application was already ${application.status}.`,
     action: 'Nothing else to do.',
     applicationIds: [application.id],
   };
