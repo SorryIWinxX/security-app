@@ -1,0 +1,75 @@
+rules:
+  - id: typeorm-query-with-interpolation
+    message: >-
+      This SQL is built with a value inside the text, so the value can change the query (CWE-89).
+      Pass it as a parameter: `query('... WHERE id = ?', [id])` or `where('x.id = :id', { id })`.
+    severity: ERROR
+    languages: [typescript]
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: A03:2021 - Injection
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$VALUE}...`, ...)
+          - pattern: $DB.query($A + $B, ...)
+          - pattern: $BUILDER.where(`...${$VALUE}...`, ...)
+          - pattern: $BUILDER.andWhere(`...${$VALUE}...`, ...)
+          - pattern: $BUILDER.orWhere(`...${$VALUE}...`, ...)
+          - pattern: $BUILDER.having(`...${$VALUE}...`, ...)
+          - pattern: $BUILDER.orderBy(`...${$VALUE}...`, ...)
+          - patterns:
+              - pattern: $DB.query($SQL, ...)
+              - pattern-inside: |
+                  const $SQL = `...${$VALUE}...`;
+                  ...
+          - patterns:
+              - pattern: $DB.query($SQL, ...)
+              - pattern-inside: |
+                  const $SQL = $A + $B;
+                  ...
+
+  - id: nest-owner-id-from-request
+    message: >-
+      The company, candidate or user that acts comes from the request, so anyone can send the id of
+      another one (CWE-639). Take it from the account with @CurrentCompanyId(),
+      @CurrentCandidateId() or @CurrentUser().
+    severity: ERROR
+    languages: [typescript]
+    metadata:
+      cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
+      owasp: A01:2021 - Broken Access Control
+    pattern-regex: '@(?:Param|Query|Body|Headers)\(\s*[''"](?:company|candidate|user|owner|recruiter|x-[a-z]+)-?_?[iI]d[''"]'
+
+  - id: nest-public-write-without-limit
+    message: >-
+      Anyone can call this route without a token and as many times as they want (CWE-307). Limit it
+      as the login does, with LoginThrottle and TooManyAttemptsFilter, or remove @Public().
+    severity: ERROR
+    languages: [typescript]
+    metadata:
+      cwe: "CWE-307: Improper Restriction of Excessive Authentication Attempts"
+      owasp: A07:2021 - Identification and Authentication Failures
+    patterns:
+      - pattern-either:
+          - pattern: |
+              class $C { @Public() @Post(...) $METHOD(...) { ... } }
+          - pattern: |
+              class $C { @Public() @Put(...) $METHOD(...) { ... } }
+          - pattern: |
+              class $C { @Public() @Patch(...) $METHOD(...) { ... } }
+          - pattern: |
+              class $C { @Public() @Delete(...) $METHOD(...) { ... } }
+      - pattern-not: |
+          class $C { @UseFilters(TooManyAttemptsFilter) $METHOD(...) { ... } }
+      - focus-metavariable: $METHOD
+
+  - id: typeorm-synchronize-enabled
+    message: >-
+      With `synchronize`, TypeORM changes the tables when the server starts and can delete columns
+      with their data. Change the schema with a migration.
+    severity: ERROR
+    languages: [typescript]
+    metadata:
+      cwe: "CWE-1188: Initialization of a Resource with an Insecure Default"
+      owasp: A05:2021 - Security Misconfiguration
+    pattern: "({ synchronize: true })"

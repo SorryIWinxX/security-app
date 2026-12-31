@@ -4,6 +4,8 @@ resource "aws_iam_service_linked_role" "config" {
 }
 
 resource "aws_config_configuration_recorder" "this" {
+  # checkov:skip=CKV2_AWS_48: every region records all its resources; the global ones are recorded only in the home region to avoid duplicates | 2026-12-29 | SorryIWinxX
+
   for_each = var.security_regions
 
   region   = each.key

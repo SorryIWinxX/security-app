@@ -3,7 +3,7 @@ import { useFeedback } from '@/hooks/use-feedback';
 
 /**
  * A mutation that reports its result and reloads what is on screen. It reloads after an error
- * too: when another recruiter acted first, the reload shows the new reason next to the button.
+ * too: when someone else acted first, the reload shows what they changed.
  *
  * @param mutationFn Call to the API.
  * @param success Message when it works.
@@ -13,8 +13,8 @@ import { useFeedback } from '@/hooks/use-feedback';
  * @version 2026-12-25
  * @since 1.0.0
  */
-export function useWrite<Input>(
-  mutationFn: (input: Input) => Promise<unknown>,
+export function useWrite<Input, Output>(
+  mutationFn: (input: Input) => Promise<Output>,
   success: (input: Input) => string,
 ) {
   const queryClient = useQueryClient();

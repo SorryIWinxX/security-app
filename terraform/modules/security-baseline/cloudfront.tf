@@ -11,6 +11,8 @@ resource "aws_cloudfront_distribution" "frontend" {
   # checkov:skip=CKV_AWS_86: CloudFront legacy access logs need bucket ACLs, which this module disables; the WAF logs record every request | 2026-12-28 | SorryIWinxX
   # checkov:skip=CKV_AWS_310: single static origin in S3; a second origin only makes sense with a multi-region recovery plan | 2026-12-28 | SorryIWinxX
   # checkov:skip=CKV_AWS_374: the WAF geo-restriction rule applies the country limit and allows audited exceptions | 2026-12-28 | SorryIWinxX
+  # checkov:skip=CKV2_AWS_32: it uses the AWS managed SecurityHeadersPolicy; Checkov does not recognize the fixed id | 2026-12-29 | SorryIWinxX
+  # checkov:skip=CKV2_AWS_47: its web ACL has AWSManagedRulesKnownBadInputsRuleSet, which has the Log4j rules; Checkov does not follow the for_each | 2026-12-29 | SorryIWinxX
 
   enabled             = true
   comment             = "${var.name} static frontend"

@@ -1,4 +1,6 @@
 resource "aws_lb" "this" {
+  # checkov:skip=CKV2_AWS_76: its web ACL has AWSManagedRulesKnownBadInputsRuleSet, which has the Log4j rules; Checkov does not follow the for_each | 2026-12-29 | SorryIWinxX
+
   name                       = "${var.name}-alb"
   load_balancer_type         = "application"
   internal                   = false

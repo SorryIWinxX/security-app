@@ -2,13 +2,16 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '
 import type { Response } from 'express';
 
 export class TooManyAttemptsException extends HttpException {
-  constructor(readonly retryAfter: number) {
+  constructor(
+    readonly retryAfter: number,
+    message = 'Demasiados intentos fallidos.',
+  ) {
     const minutes = Math.ceil(retryAfter / 60);
     super(
       {
         statusCode: 429,
-        message: 'Too many failed logins.',
-        action: `Try again in ${String(minutes)} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+        message,
+        action: `Inténtalo de nuevo en ${String(minutes)} ${minutes === 1 ? 'minuto' : 'minutos'}.`,
       },
       429,
     );

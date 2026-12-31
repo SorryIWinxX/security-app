@@ -1,7 +1,8 @@
 $ checkov -d . --config-file .checkov.yaml
 
+2026-12-30 01:32:56,372 [MainThread  ] [WARNI]  Failed to find context for resource.aws_vpc_endpoint.interface["ecr.dkr"]
 terraform scan results:
 
-Passed checks: 331, Failed checks: 0, Skipped checks: 5
+Passed checks: 409, Failed checks: 0, Skipped checks: 50
 
 exit code: 0

@@ -1,4 +1,8 @@
-<svg viewBox="0 0 245 245" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="245" height="245" rx="48" fill="#0D0D0D"/>
-<path transform="translate(60 20)" d="M82.5 102.5L122.5 22.5L112.5 2.5H12.5L2.5 22.5L42.5 102.5M112.5 2.5L72.5 82.5M82.5 102.5L72.5 82.5M42.5 102.5L2.5 182.5L12.5 202.5H112.5L122.5 182.5L92.5 122.5L82.5 102.5M2.5 22.5H82.5L72.5 42.5M72.5 42.5L62.5 62.5M72.5 42.5H52.5M62.5 62.5L52.5 42.5M62.5 62.5L72.5 82.5M52.5 42.5H32.5L72.5 122.5L92.5 162.5H72.5M42.5 102.5L52.5 122.5M52.5 122.5L62.5 142.5M52.5 122.5L12.5 202.5M62.5 142.5L72.5 162.5M62.5 142.5L52.5 162.5M72.5 162.5H52.5M122.5 182.5H42.5L52.5 162.5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="72" height="72" rx="14" fill="#0D0D0D"/>
+<g transform="translate(20 10)">
+<path d="M7.56904 35.889L27.3808 19.5641L32 15.7579L31.9886 0L0 26.3577L7.56904 35.889Z" fill="white"/>
+<path d="M14.6136 44.7606L23.7235 37.2539L27.3808 34.2402V19.5641L7.56904 35.889L14.6136 44.7606Z" fill="white" fill-opacity="0.8"/>
+<path d="M20.3644 52L23.7235 49.2318V37.2539L14.6136 44.7606L20.3644 52Z" fill="white" fill-opacity="0.6"/>
+</g>
 </svg>

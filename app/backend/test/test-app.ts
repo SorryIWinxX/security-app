@@ -6,7 +6,6 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { demoUsers } from '../src/auth/demo-users';
-import type { CandidateProfile } from '../src/candidates/candidates.dto';
 import { configureApp } from '../src/configure-app';
 import { resetSampleData } from '../src/sample-data/reset-sample-data';
 
@@ -17,7 +16,7 @@ export class TestApp {
     readonly dataSource: DataSource,
   ) {}
 
-  /** Tokens by recruiter: r1 is Dana, an admin, and r2 is Omar, a recruiter. */
+  /** Tokens by account: admin is Dana, c1 and c2 are companies, and k1 is Lucia, an applicant. */
   readonly tokens: Record<string, string> = {};
 
   static async start(): Promise<TestApp> {
@@ -42,9 +41,14 @@ export class TestApp {
     // Listen once: otherwise supertest opens a server per request and requests do not overlap.
     await app.listen(0);
     const testApp = new TestApp(app, app.get(DataSource));
-    for (const { email, recruiterId, passwordVariable } of await demoUsers()) {
+    // The database stays between runs, and accounts survive a reset: drop the ones that signed up.
+    await testApp.dataSource.query(
+      "DELETE FROM users WHERE consented_at IS NOT NULL OR company_id NOT IN ('c1', 'c2')",
+    );
+    await testApp.reset();
+    for (const { email, companyId, candidateId, passwordVariable } of await demoUsers()) {
       const response = await testApp.logIn(email, process.env[passwordVariable]).expect(200);
-      testApp.tokens[recruiterId] = (response.body as { accessToken: string }).accessToken;
+      testApp.tokens[companyId ?? candidateId ?? 'admin'] = (response.body as { accessToken: string }).accessToken;
     }
     return testApp;
   }
@@ -62,9 +66,9 @@ export class TestApp {
     return request(this.app.getHttpServer());
   }
 
-  /** Requests as a recruiter; Dana, who is an admin, unless another one is given. */
-  as(recruiterId = 'r1') {
-    return this.withToken(this.tokens[recruiterId] ?? '');
+  /** Requests with one of those tokens. */
+  as(id: string) {
+    return this.withToken(this.tokens[id] ?? '');
   }
 
   withToken(token: string) {
@@ -75,25 +79,15 @@ export class TestApp {
     return this.anonymous.post('/api/auth/login').send({ email, password });
   }
 
-  async profile(candidateId: string): Promise<CandidateProfile> {
-    const response = await this.as().get(`/api/candidates?id=${candidateId}`).expect(200);
-    return response.body as CandidateProfile;
-  }
-
-  async addBlock(candidateId: string, openingId: string) {
-    const { openings } = await this.profile(candidateId);
-    return openings.find(({ id }) => id === openingId)?.addBlock;
-  }
-
-  add(candidateId: string, openingId: string, recruiterId = 'r1') {
-    return this.as(recruiterId).post('/api/applications').send({ candidateId, openingId });
-  }
-
-  present(applicationId: string, recruiterId = 'r1') {
-    return this.as(recruiterId).post(`/api/applications/${applicationId}/present`);
-  }
-
-  withdraw(applicationId: string, recruiterId = 'r1') {
-    return this.as(recruiterId).post(`/api/applications/${applicationId}/withdraw`);
+  signUp(changes: object = {}) {
+    return this.anonymous.post('/api/auth/signup').send({
+      email: 'nora@example.com',
+      password: 'a long password',
+      name: 'Nora Prueba',
+      role: 'Auxiliar contable',
+      city: 'Cali',
+      acceptsDataPolicy: true,
+      ...changes,
+    });
   }
 }

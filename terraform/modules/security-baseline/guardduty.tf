@@ -1,4 +1,6 @@
 resource "aws_guardduty_detector" "this" {
+  # checkov:skip=CKV2_AWS_3: one account without AWS Organizations; the detector is enabled in every region of security_regions | 2026-12-29 | SorryIWinxX
+
   for_each = var.security_regions
 
   region                       = each.key

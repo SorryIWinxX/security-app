@@ -1,0 +1,14 @@
+# The last line that matches a file decides who has to approve it.
+*                        @SorryIWinxX
+
+# What decides if a change is safe.
+/.github/                @SorryIWinxX
+/ci/                     @SorryIWinxX
+/security/               @SorryIWinxX
+/.gitleaks.toml          @SorryIWinxX
+/.gitleaksignore         @SorryIWinxX
+/terraform/.checkov.yaml @SorryIWinxX
+
+# Break-glass approvers. It needs two approvals and the author does not count, so there must be at
+# least two people here besides the author. Until then, no break-glass can pass.
+/security/break-glass/   @SorryIWinxX

@@ -15,8 +15,12 @@ export class Candidate {
   @Column()
   role!: string;
 
-  /** Empty when the recruiter has not written one yet. */
+  /** Empty until the person writes one. */
   @ApiProperty()
   @Column({ type: 'text' })
   summary!: string;
+
+  @ApiProperty()
+  @Column()
+  city!: string;
 }

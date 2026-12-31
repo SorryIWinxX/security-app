@@ -26,8 +26,8 @@ it('blocks an account after 5 wrong passwords, even with the right one', async (
   expect(await attempts(6, () => DANA)).toEqual([401, 401, 401, 401, 401, 429]);
   const blocked = await app.logIn(DANA, process.env.DEMO_ADMIN_PASSWORD).expect(429);
   expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(800);
-  expect(blocked.body).toMatchObject({ message: 'Too many failed logins.' });
-  await app.logIn('omar@example.com', process.env.DEMO_RECRUITER_PASSWORD).expect(200);
+  expect(blocked.body).toMatchObject({ message: 'Demasiados intentos fallidos.' });
+  await app.logIn('dental@example.com', process.env.DEMO_COMPANY_PASSWORD).expect(200);
 });
 
 it('blocks an unknown account in the same way', async () => {

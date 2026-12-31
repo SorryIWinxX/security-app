@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Runs every check without an AWS account and saves the real output in docs/terraform/.
-# Needs Docker and Checkov. It never runs apply and never reads ~/.aws.
+# Needs Docker. It never runs apply and never reads ~/.aws.
 set -euo pipefail
 
 IMAGE="hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$(cd "$ROOT/.." && pwd)/docs/terraform"
+. "$ROOT/../ci/images.env"
 ENVIRONMENT=environments/prod
 MODULE=modules/security-baseline
 mkdir -p "$OUT"
@@ -18,6 +19,11 @@ tf() {
     -e TF_PLUGIN_CACHE_DIR=/cache -e CHECKPOINT_DISABLE=1 \
     -e AWS_ACCESS_KEY_ID=dummy -e AWS_SECRET_ACCESS_KEY=dummy \
     "$IMAGE" "$@"
+}
+
+# In Docker, not from Homebrew: that build of the same version skips the CKV2 checks without a warning.
+checkov() {
+  docker run --rm -v "$PWD:/tf:ro" -w /tf "$CHECKOV_IMAGE" "$@"
 }
 
 # save <file> <expected exit code> <command...>: shows and stores the output, then checks the exit code.

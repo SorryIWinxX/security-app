@@ -4,7 +4,7 @@ import { Candidate } from './candidate.entity';
 
 /**
  * Runs a write while holding the candidate's row, so writes about one candidate happen one at a
- * time. A second recruiter waits here and then reads what the first one saved. READ COMMITTED
+ * time. A second request waits here and then reads what the first one saved. READ COMMITTED
  * makes every read after the lock see the latest committed data.
  *
  * @param dataSource Connection pool.
@@ -26,7 +26,7 @@ export function withLockedCandidate<T>(
       where: { id: candidateId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (candidate === null) throw new NotFoundException('Candidate not found.');
+    if (candidate === null) throw new NotFoundException('No encontramos a esa persona.');
     return work(manager, candidate);
   });
 }
