@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-31-prueba-sin-aprobaciones",
+  "incident": "Simulacro: no hay un incidente real",
+  "reason": "Comprobar que gate rechaza un break-glass válido que nadie ha aprobado",
+  "risk": "Ninguno: el recurso inseguro no se despliega y este PR no se integra",
+  "skips": ["iac"],
+  "requestedBy": "SorryIWinxX",
+  "createdAt": "2026-12-31T00:00:00Z",
+  "expiresAt": "2027-01-02T00:00:00Z"
+}
