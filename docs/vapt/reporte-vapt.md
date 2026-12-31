@@ -1,13 +1,14 @@
 # Reporte VAPT — Laboratorio vulnerable (recruiting API)
 
-- Fecha: 2026-12-28 · Responsable: SorryIWinxX
+- Fecha: 2026-12-28 · Actualizado: 2026-12-31 · Responsable: SorryIWinxX
 - Alcance: `vulnerable-lab/` (API NestJS + MySQL), modo `vulnerable` (127.0.0.1:4000) vs
   `fixed` (127.0.0.1:4001). Datos ficticios. Todo en localhost.
 - CVSS v3.1 calculado con la fórmula oficial de FIRST por `app/scripts/compute-cvss.mjs`
   (evidencia: `evidence/00-cvss-computed.txt`). Verificación de explotación y corrección:
   `evidence/00-run-all.txt` (26/26) y `app/test/flaws.test.mjs` (26 pruebas).
-- SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST con **reglas Semgrep propias** del
-  stack queda pendiente: se entregará con el pipeline (fase 01).
+- SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST corre en el pipeline con cuatro
+  **reglas Semgrep propias** (`ci/semgrep/nestjs.yaml`) y comprueba que detecta la inyección SQL
+  de este laboratorio.
 
 ---
 

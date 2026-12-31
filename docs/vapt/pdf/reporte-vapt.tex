@@ -1,0 +1,704 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique,Scale=0.78]
+\usepackage{polyglossia}
+\setdefaultlanguage{spanish}
+\usepackage{amsmath,amssymb,textcomp,newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1B2A41}
+\definecolor{critical}{HTML}{A61B1B}
+\definecolor{high}{HTML}{B45309}
+\definecolor{medium}{HTML}{7A6200}
+\definecolor{codebg}{HTML}{F3F5F8}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{CodeBlock}{Verbatim}{breaklines,breakanywhere,fontsize=\small,frame=leftline,framerule=1.5pt,rulecolor=\color{ink},framesep=8pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.4em}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{}{0pt}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{}{0pt}{}
+\setcounter{secnumdepth}{0}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Reporte VAPT}\rhead{\small Laboratorio vulnerable}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\usepackage[hidelinks,pdftitle={Reporte VAPT: laboratorio vulnerable},pdflang=es]{hyperref}
+\begin{document}
+\thispagestyle{empty}
+{\Huge\bfseries\color{ink} Reporte VAPT\par}
+\vspace{4pt}{\Large Laboratorio vulnerable (recruiting API)\par}
+\vspace{10pt}{\color{ink}\hrule height 1.5pt}\vspace{10pt}
+\chapter{Reporte VAPT --- Laboratorio vulnerable (recruiting
+API)}\label{reporte-vapt--laboratorio-vulnerable-recruiting-api}
+
+\begin{itemize}
+\tightlist
+\item
+  Fecha: 2026-12-28 · Actualizado: 2026-12-31 · Responsable: SorryIWinxX
+\item
+  Alcance: \code{vulnerable-{}\allowbreak{}lab/\allowbreak{}} (API
+  NestJS + MySQL), modo \code{vulnerable} (127.0.0.1:4000) vs
+  \code{fixed} (127.0.0.1:4001). Datos ficticios. Todo en localhost.
+\item
+  CVSS v3.1 calculado con la fórmula oficial de FIRST por
+  \code{app/\allowbreak{}scripts/\allowbreak{}compute-{}\allowbreak{}cvss.\allowbreak{}mjs}
+  (evidencia:
+  \code{evidence/\allowbreak{}00-{}\allowbreak{}cvss-{}\allowbreak{}computed.\allowbreak{}txt}).
+  Verificación de explotación y corrección:
+  \code{evidence/\allowbreak{}00-{}\allowbreak{}run-{}\allowbreak{}all.\allowbreak{}txt}
+  (26/26) y
+  \code{app/\allowbreak{}test/\allowbreak{}flaws.\allowbreak{}test.\allowbreak{}mjs}
+  (26 pruebas).
+\item
+  SCA/escaneo de imagen:
+  \code{evidence/\allowbreak{}00-{}\allowbreak{}trivy.\allowbreak{}txt}.
+  El SAST corre en el pipeline con cuatro \textbf{reglas Semgrep
+  propias}
+  (\code{ci/\allowbreak{}semgrep/\allowbreak{}nestjs.\allowbreak{}yaml})
+  y comprueba que detecta la inyección SQL de este laboratorio.
+\end{itemize}
+
+\clearpage
+
+\section{1. Resumen ejecutivo (no
+técnico)}\label{1-resumen-ejecutivo-no-tuxe9cnico}
+
+El laboratorio reproduce, de forma controlada, trece debilidades típicas
+de una aplicación web del dominio de reclutamiento. Para cada una se
+probó que un atacante puede abusarla y que la versión corregida la
+bloquea sin romper el uso legítimo.
+
+\textbf{Riesgo global: CRÍTICO} en la versión sin corregir. Con datos
+reales, cualquiera en la red podría leer datos personales de candidatos
+(cédula, correo, teléfono), robar las credenciales de los reclutadores y
+suplantar al administrador, sin dejar apenas rastro.
+
+\textbf{Los tres hallazgos más graves:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Inyección SQL (V01, 9.8):} una búsqueda permite leer toda la
+  base de datos, incluidas las contraseñas de los reclutadores.
+\item
+  \textbf{Credencial en el código / sesión falsificable (V10 9.1 y V02
+  9.1):} hay una contraseña de administrador escrita en el código y los
+  tokens de sesión se pueden falsificar; ambos dan control total.
+\item
+  \textbf{Acceso a servicios internos --- SSRF (V03, 9.8):} la app, sin
+  necesidad de autenticación, puede ser forzada a consultar la
+  "metadata" interna y entregar credenciales de nube.
+\end{enumerate}
+
+\textbf{Acción inmediata recomendada:} no exponer nunca este
+laboratorio; en una app real, aplicar primero las correcciones de V01,
+V02 y V10 (consultas parametrizadas, verificación estricta de JWT y
+secretos fuera del código), que ya están implementadas en el modo
+\code{fixed}.
+
+\textbf{Impacto legal (Colombia, Ley 1581 de 2012):} varios fallos
+exponen datos personales de candidatos. Esto compromete los principios
+de \textbf{seguridad y confidencialidad} (art. 4, literales g y h) y los
+\textbf{deberes del Responsable} (art. 17). V08 incluye registro de
+datos en claro en logs.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+ID & Fallo & CVSS (calc.) & Severidad \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+V01 & SQL injection & 9.8 & \textcolor{critical}{\textbf{Crítica}} \\
+V03 & SSRF & 9.8 & \textcolor{critical}{\textbf{Crítica}} \\
+V02 & JWT alg:none & 9.1 & \textcolor{critical}{\textbf{Crítica}} \\
+V10 & Credencial hardcodeada & 9.1 &
+\textcolor{critical}{\textbf{Crítica}} \\
+V05 & Mass assignment & 9.1 & \textcolor{critical}{\textbf{Crítica}} \\
+V04 & XXE & 8.6 & \textcolor{high}{\textbf{Alta}} \\
+V06 & Path traversal & 7.5 & \textcolor{high}{\textbf{Alta}} \\
+V07 & Login sin rate limit & 7.5 & \textcolor{high}{\textbf{Alta}} \\
+V08 & PII en logs & 7.5 & \textcolor{high}{\textbf{Alta}} \\
+V09 & IDOR & 6.5 & \textcolor{medium}{\textbf{Media}} \\
+B02 & Open redirect & 6.1 & \textcolor{medium}{\textbf{Media}} \\
+B03 & CORS mal configurado & 6.1 & \textcolor{medium}{\textbf{Media}} \\
+B01 & Stored XSS & 5.4 & \textcolor{medium}{\textbf{Media}} \\
+\end{longtable}
+}
+
+\clearpage
+
+\section{2. Hallazgos}\label{2-hallazgos}
+
+\begin{quote}
+Convención: \textbf{PoC} = comando contra \code{:\allowbreak{}4000}; la
+\textbf{evidencia} incluye también la respuesta del modo \code{fixed}
+(\code{:\allowbreak{}4001}). Las \textbf{pruebas} están en
+\code{app/\allowbreak{}test/\allowbreak{}flaws.\allowbreak{}test.\allowbreak{}mjs}
+(dos por fallo: explota en vulnerable / bloquea + flujo legítimo en
+fixed) y en el PoC indicado, que sale 0 solo si ocurre lo esperado.
+\end{quote}
+
+\subsection{V01 · SQL injection}\label{v01--sql-injection}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}H/\allowbreak{}A:\allowbreak{}H}
+  = \textbf{9.8} (coincide con 9.8 ref.)
+\item
+  \textbf{OWASP 2021:} A03 Injection · \textbf{CWE-89}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v01-{}\allowbreak{}sqli.\allowbreak{}sh vulnerable}
+
+  \begin{CodeBlock}
+  curl -s --get http://127.0.0.1:4000/api/candidates/search \
+    --data-urlencode "role=x' UNION SELECT id,email,password FROM recruiters-- "
+  \end{CodeBlock}
+
+  Evidencia:
+  \code{evidence/\allowbreak{}V01-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (filtra \code{dana-{}\allowbreak{}password-{}\allowbreak{}123},
+  \ldots) y
+  \code{evidence/\allowbreak{}V01-{}\allowbreak{}fixed.\allowbreak{}txt}.
+\item
+  \textbf{Impacto C/I/A:} C alta (lectura total de la BD), I alta
+  (\code{multipleStatements} permite escribir), A alta (DROP/DELETE).
+  \textbf{Ley 1581:} expone datos personales de candidatos y
+  credenciales; viola el principio de seguridad (art. 4 g).
+\item
+  \textbf{Remediación:} consulta parametrizada con placeholder en
+  \code{src/\allowbreak{}modules/\allowbreak{}candidates.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}35}.
+  Prueba: V01 en
+  \code{app/\allowbreak{}test/\allowbreak{}flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V02 · JWT alg:none / clave
+vacía}\label{v02--jwt-algnone--clave-vacuxeda}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}H/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{9.1} (coincide con 9.1 ref.)
+\item
+  \textbf{OWASP 2021:} A07 Identification and Authentication Failures ·
+  \textbf{CWE-345}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v02-{}\allowbreak{}jwt-{}\allowbreak{}none.\allowbreak{}sh vulnerable}
+  --- token con header \code{alg:\allowbreak{}none} y sin firma.
+  Evidencia:
+  \code{evidence/\allowbreak{}V02-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (devuelve \code{role:\allowbreak{}admin}) y
+  \code{evidence/\allowbreak{}V02-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (401).
+\item
+  \textbf{Impacto C/I/A:} C e I altas (suplantación de cualquier
+  usuario, incl. admin). \textbf{Ley 1581:} acceso no autorizado a datos
+  de terceros (art. 4 h, confidencialidad).
+\item
+  \textbf{Remediación:} el servidor fija el algoritmo a HS256, exige
+  clave ≥16 y compara en tiempo constante; rechaza
+  \code{alg:\allowbreak{}none} en
+  \code{src/\allowbreak{}common/\allowbreak{}jwt.\allowbreak{}ts:\allowbreak{}63}
+  y \code{:\allowbreak{}68}. Prueba: V02 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V03 · SSRF}\label{v03--ssrf}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}H/\allowbreak{}A:\allowbreak{}H}
+  = \textbf{9.8} (ref. 8.8). \textbf{Diferencia explicada:} el endpoint
+  \code{/\allowbreak{}api/\allowbreak{}fetch} del laboratorio responde
+  \textbf{sin autenticación}, por lo que el vector real es
+  \code{PR:\allowbreak{}N} (no \code{PR:\allowbreak{}L}). La referencia
+  del enunciado (8.8) asume la "vista previa" como una función ya
+  autenticada (\code{PR:\allowbreak{}L}). Se reporta lo observado: sin
+  privilegios previos → 9.8.
+\item
+  \textbf{OWASP 2021:} A10 Server-Side Request Forgery ·
+  \textbf{CWE-918}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v03-{}\allowbreak{}ssrf.\allowbreak{}sh vulnerable}
+
+  \begin{CodeBlock}
+  curl -s --get http://127.0.0.1:4000/api/fetch \
+    --data-urlencode "url=http://169.254.169.254/latest/meta-data/iam/security-credentials/fake-lab-role"
+  \end{CodeBlock}
+
+  Evidencia:
+  \code{evidence/\allowbreak{}V03-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (credenciales \textbf{falsas} del IMDS) y
+  \code{evidence/\allowbreak{}V03-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (400).
+\item
+  \textbf{Impacto C/I/A:} con credenciales de nube robadas, control
+  amplio (C/I/A altas). \textbf{Ley 1581:} pivote hacia datos personales
+  almacenados en la nube.
+\item
+  \textbf{Remediación:} \code{safeFetch} valida esquema, resuelve el
+  host y comprueba \textbf{todas} las IPs (cubre notaciones
+  decimal/hex/octal vía getaddrinfo), bloquea rangos privados/loopback/
+  link-local/IPv6
+  (\code{src/\allowbreak{}common/\allowbreak{}ssrf-{}\allowbreak{}guard.\allowbreak{}ts:\allowbreak{}7}),
+  \textbf{fija la IP} en el socket para evitar DNS rebinding
+  (\code{:\allowbreak{}88}) y revalida cada redirección
+  (\code{:\allowbreak{}57}). Prueba: V03 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}; su flujo legítimo
+  descarga una URL pública, así que requiere salida a internet.
+\end{itemize}
+
+\subsection{V04 · XXE}\label{v04--xxe}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}C/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}N/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{8.6} (coincide con 8.6 ref.)
+\item
+  \textbf{OWASP 2021:} A05 Security Misconfiguration · \textbf{CWE-611}
+\item
+  \textbf{Librería usada:} \code{libxmljs2} 0.37.0 (binding de libxml2).
+  Es la opción mantenida que, con \code{noent:\allowbreak{}true},
+  resuelve entidades externas
+  \code{file:\allowbreak{}/\allowbreak{}/\allowbreak{}}. Compila en Node
+  24 linux/arm64 y amd64 (prebuilds; toolchain de respaldo en el
+  Dockerfile).
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v04-{}\allowbreak{}xxe.\allowbreak{}sh vulnerable}
+
+  \begin{CodeBlock}
+  curl -s -X POST http://127.0.0.1:4000/api/cv/import -H 'Content-Type: application/xml' \
+    --data-binary '<?xml version="1.0"?><!DOCTYPE cv [ <!ENTITY xxe SYSTEM "file:///etc/hostname"> ]><cv><name>&xxe;</name></cv>'
+  \end{CodeBlock}
+
+  Evidencia:
+  \code{evidence/\allowbreak{}V04-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (lee el archivo) y
+  \code{evidence/\allowbreak{}V04-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (400 + XML legítimo OK).
+\item
+  \textbf{Impacto C/I/A:} C alta (lectura de archivos locales del
+  contenedor). \textbf{Ley 1581:} lectura de archivos del servidor que
+  pueden contener datos personales.
+\item
+  \textbf{Remediación:} el parser se configura sin resolución de
+  entidades externas y se rechaza todo DOCTYPE/ENTITY en
+  \code{src/\allowbreak{}modules/\allowbreak{}cv.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}29}
+  y \code{:\allowbreak{}37}. Prueba: V04 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V05 · Mass assignment}\label{v05--mass-assignment}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}H/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{9.1} (ref. 8.1). \textbf{Diferencia explicada:} el registro
+  \code{POST /\allowbreak{}api/\allowbreak{}candidates} es
+  \textbf{público} (\code{PR:\allowbreak{}N}), mientras que la
+  referencia asume una cuenta previa (\code{PR:\allowbreak{}L}, de ahí
+  8.1). Con registro abierto la fórmula da 9.1. El impacto se puntúa por
+  la \textbf{cadena completa demostrada} (ver PoC), no por el potencial.
+\item
+  \textbf{OWASP 2021:} A08 Software and Data Integrity Failures ·
+  \textbf{CWE-915}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v05-{}\allowbreak{}mass-{}\allowbreak{}assignment.\allowbreak{}sh vulnerable}
+  --- demuestra la escalada de extremo a extremo:
+
+  \begin{CodeBlock}
+  # 1) registro público pidiendo rol admin via asignación masiva
+  curl -s -X POST http://127.0.0.1:4000/api/candidates -H 'Content-Type: application/json' \
+    -d '{"name":"Mallory","email":"mallory@evil.test","password":"...","access_level":"admin"}'
+  # -> {"access_level":"admin"}  (un candidato de control, sin ese campo, recibe luego 403)
+  # 2) iniciar sesión como ese candidato y usar la zona de administración
+  #    GET  /api/admin/candidates        -> 200 + lee la PII (cédula, correo) de TODOS
+  #    PATCH /api/admin/candidates/:id    -> 200, modifica la ficha de otra persona
+  \end{CodeBlock}
+
+  La autorización de
+  \code{/\allowbreak{}api/\allowbreak{}admin/\allowbreak{}*} lee el rol
+  vigente en la BD
+  (\code{candidates.\allowbreak{}access\_\allowbreak{}level}), no el del
+  token; por eso la única vía de entrada es el campo escrito en el
+  registro. Evidencia:
+  \code{evidence/\allowbreak{}V05-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (control 403, admin 200, PII leída, PATCH 200) y
+  \code{evidence/\allowbreak{}V05-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (queda \code{candidate}, 403 en GET y PATCH, 401 sin token, admin
+  legítimo 200).
+\item
+  \textbf{Impacto C/I/A:} confidencialidad alta
+  (\code{C:\allowbreak{}H}, lectura de datos personales de todos los
+  candidatos) e integridad alta (\code{I:\allowbreak{}H}, modificación
+  de fichas ajenas); sin impacto en disponibilidad. \textbf{Ley 1581:}
+  acceso y alteración no autorizados de datos personales (cédula,
+  correo, teléfono) --- vulnera los principios de seguridad y acceso
+  restringido.
+\item
+  \textbf{Remediación:} lista blanca de campos;
+  \code{access\_\allowbreak{}level} se fuerza a
+  \code{\textquotesingle{}candidate\textquotesingle{}} en
+  \code{src/\allowbreak{}modules/\allowbreak{}candidates.\allowbreak{}controller.\allowbreak{}ts}.
+  La cuenta (\code{login\_\allowbreak{}email},
+  \code{password\_\allowbreak{}hash}) se deriva solo de \code{password},
+  nunca de claves crudas del cuerpo. Prueba: V05 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V06 · Path traversal}\label{v06--path-traversal}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}N/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{7.5} (coincide con 7.5 ref.)
+\item
+  \textbf{OWASP 2021:} A01 Broken Access Control · \textbf{CWE-22}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v06-{}\allowbreak{}path-{}\allowbreak{}traversal.\allowbreak{}sh vulnerable}
+
+  \begin{CodeBlock}
+  curl -s --get http://127.0.0.1:4000/api/files --data-urlencode "file=../../../../../../etc/passwd"
+  \end{CodeBlock}
+
+  Evidencia:
+  \code{evidence/\allowbreak{}V06-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (\code{/\allowbreak{}etc/\allowbreak{}passwd}) y
+  \code{evidence/\allowbreak{}V06-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (crudo y codificado bloqueados, descarga legítima OK).
+\item
+  \textbf{Impacto C/I/A:} C alta (lectura de archivos del servidor).
+  \textbf{Ley 1581:} exposición de archivos con posibles datos
+  personales.
+\item
+  \textbf{Remediación:} se normaliza, se resuelve con \code{realpath}
+  (symlinks) y se exige que el destino quede dentro del directorio;
+  cubre rutas codificadas y absolutas en
+  \code{src/\allowbreak{}modules/\allowbreak{}files.\allowbreak{}controller.\allowbreak{}ts}.
+  Una secuencia \code{\%xx} mal formada se traduce a \textbf{400} (no a
+  un 500 sin controlar). Prueba: V06 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V07 · Login sin control de
+intentos}\label{v07--login-sin-control-de-intentos}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}N/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{7.5} (coincide con 7.5 ref.)
+\item
+  \textbf{OWASP 2021:} A07 Identification and Authentication Failures ·
+  \textbf{CWE-307}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v07-{}\allowbreak{}brute-{}\allowbreak{}force.\allowbreak{}sh vulnerable}
+  (wordlist mínima incorporada; limitado a localhost). Evidencia:
+  \code{evidence/\allowbreak{}V07-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (adivina la contraseña) y
+  \code{evidence/\allowbreak{}V07-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (HTTP 429).
+\item
+  \textbf{Impacto C/I/A:} C alta (toma de cuentas por fuerza bruta).
+  \textbf{Ley 1581:} acceso indebido a datos personales tras comprometer
+  una cuenta.
+\item
+  \textbf{Remediación:} límite de 5 intentos fallidos por IP+correo en
+  60 s (HTTP 429) y reset al acertar, en
+  \code{src/\allowbreak{}modules/\allowbreak{}auth.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}27},
+  \code{:\allowbreak{}58}, \code{:\allowbreak{}70}. Prueba: V07 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V08 · Datos personales en
+logs}\label{v08--datos-personales-en-logs}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}N/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{7.5} (coincide con 7.5 ref.)
+\item
+  \textbf{OWASP 2021:} A09 Security Logging and Monitoring Failures ·
+  \textbf{CWE-359}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v08-{}\allowbreak{}pii-{}\allowbreak{}logs.\allowbreak{}sh vulnerable}
+  (evidencia = logs reales del contenedor). Evidencia:
+  \code{evidence/\allowbreak{}V08-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (correo y contraseña en claro) y
+  \code{evidence/\allowbreak{}V08-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (enmascarados).
+\item
+  \textbf{Impacto C/I/A:} C alta (PII y secretos en logs). \textbf{Ley
+  1581:} tratamiento sin finalidad legítima y sin medidas de seguridad
+  (art. 4 b y g); afecta a datos de candidatos.
+\item
+  \textbf{Remediación:} sanitizador central \code{sanitize()} aplicado
+  al \textbf{mensaje y a los datos} en \textbf{todos} los niveles de log
+  (log, info, warn, error, debug) en
+  \code{src/\allowbreak{}common/\allowbreak{}logger.\allowbreak{}ts}
+  (\code{labLog}). Enmascara de dos formas: (1) por \textbf{nombre de
+  clave} (password, email, token, national\_id/\code{nationalId},
+  teléfono, cédula) y (2) por \textbf{patrón dentro de texto libre}
+  ---correo, teléfono, cédula/NIT y JWT incrustados en un mensaje---,
+  que es el caso que antes se escapaba. Prueba: V08 en
+  \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V09 · IDOR}\label{v09--idor}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}L/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}N/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{6.5} (coincide con 6.5 ref.)
+\item
+  \textbf{OWASP 2021:} A01 Broken Access Control · \textbf{CWE-639}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v09-{}\allowbreak{}idor.\allowbreak{}sh vulnerable}
+  --- Dana (r1) lee la postulación \code{a3} de Omar (r2). Evidencia:
+  \code{evidence/\allowbreak{}V09-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (nota privada ajena) y
+  \code{evidence/\allowbreak{}V09-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (403 ajeno / 200 propio).
+\item
+  \textbf{Impacto C/I/A:} C alta (datos de postulaciones ajenas).
+  \textbf{Ley 1581:} acceso de un tercero a datos personales sin
+  autorización (art. 4 h).
+\item
+  \textbf{Remediación:} comprobación de propiedad
+  (\code{owner\_\allowbreak{}recruiter\_\allowbreak{}id} o rol admin) en
+  \code{src/\allowbreak{}modules/\allowbreak{}applications.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}26-{}\allowbreak{}27}.
+  Prueba: V09 en \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{V10 · Credencial
+hardcodeada}\label{v10--credencial-hardcodeada}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}N/\allowbreak{}S:\allowbreak{}U/\allowbreak{}C:\allowbreak{}H/\allowbreak{}I:\allowbreak{}H/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{9.1} (ref. 9.0). \textbf{Diferencia explicada:} se evalúa
+  alcance \emph{sin cambio} (el token forjado actúa dentro de la misma
+  autoridad de la app) y sin impacto en disponibilidad; con esos valores
+  la fórmula da 9.1. No se fuerza al 9.0 de referencia (diferencia de
+  0.1 por redondeo/criterio de alcance).
+\item
+  \textbf{OWASP 2021:} A07 Identification and Authentication Failures ·
+  \textbf{CWE-798}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}v10-{}\allowbreak{}hardcoded-{}\allowbreak{}credential.\allowbreak{}sh vulnerable}
+
+  \begin{CodeBlock}
+  curl -s -X POST http://127.0.0.1:4000/api/auth/login -H 'Content-Type: application/json' \
+    -d '{"email":"intruso@lab.local","password":"Adm1n-Lab-2026!"}'
+  \end{CodeBlock}
+
+  Evidencia:
+  \code{evidence/\allowbreak{}V10-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  (token de admin) y
+  \code{evidence/\allowbreak{}V10-{}\allowbreak{}fixed.\allowbreak{}txt}
+  (401). Además, al estar también hardcodeado el secreto de firma JWT
+  (\code{src/\allowbreak{}common/\allowbreak{}secrets.\allowbreak{}ts:\allowbreak{}16}),
+  quien lea el fuente puede forjar tokens HS256 válidos.
+\item
+  \textbf{Impacto C/I/A:} C e I altas (control total como admin).
+  \textbf{Ley 1581:} acceso administrativo a todos los datos personales.
+\item
+  \textbf{Remediación:} el secreto de firma se lee del entorno
+  (\code{JWT\_\allowbreak{}SECRET}) y se ignora la puerta trasera en
+  modo fixed:
+  \code{src/\allowbreak{}common/\allowbreak{}secrets.\allowbreak{}ts:\allowbreak{}25-{}\allowbreak{}26}
+  y
+  \code{src/\allowbreak{}modules/\allowbreak{}auth.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}82}.
+  Marcado con \code{gitleaks:\allowbreak{}allow} (motivo/fecha/owner).
+  Prueba: V10 en \code{flaws.\allowbreak{}test.\allowbreak{}mjs}.
+\end{itemize}
+
+\subsection{B01 (bonus) · Stored XSS}\label{b01-bonus--stored-xss}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}L/\allowbreak{}UI:\allowbreak{}R/\allowbreak{}S:\allowbreak{}C/\allowbreak{}C:\allowbreak{}L/\allowbreak{}I:\allowbreak{}L/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{5.4}
+\item
+  \textbf{OWASP 2021:} A03 Injection · \textbf{CWE-79}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}b01-{}\allowbreak{}stored-{}\allowbreak{}xss.\allowbreak{}sh vulnerable}.
+  Evidencia:
+  \code{evidence/\allowbreak{}B01-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  / \code{-{}\allowbreak{}fixed.\allowbreak{}txt}.
+\item
+  \textbf{Remediación:} se escapa el HTML del \code{summary}/\code{name}
+  al renderizar la card en
+  \code{src/\allowbreak{}modules/\allowbreak{}candidates.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}141-{}\allowbreak{}142}
+  (\code{escapeHtml}, \code{:\allowbreak{}147}).
+\end{itemize}
+
+\subsection{B02 (bonus) · Open redirect}\label{b02-bonus--open-redirect}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}R/\allowbreak{}S:\allowbreak{}C/\allowbreak{}C:\allowbreak{}L/\allowbreak{}I:\allowbreak{}L/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{6.1}
+\item
+  \textbf{OWASP 2021:} A01 Broken Access Control · \textbf{CWE-601}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}b02-{}\allowbreak{}open-{}\allowbreak{}redirect.\allowbreak{}sh vulnerable}.
+  Evidencia:
+  \code{evidence/\allowbreak{}B02-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  / \code{-{}\allowbreak{}fixed.\allowbreak{}txt}.
+\item
+  \textbf{Remediación:} solo rutas internas que empiezan por
+  \code{/\allowbreak{}} (y no \code{/\allowbreak{}/\allowbreak{}} ni
+  \code{/\allowbreak{}\textbackslash{}}) en
+  \code{src/\allowbreak{}modules/\allowbreak{}bonus.\allowbreak{}controller.\allowbreak{}ts:\allowbreak{}18}.
+\end{itemize}
+
+\subsection{B03 (bonus) · CORS mal
+configurado}\label{b03-bonus--cors-mal-configurado}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CVSS v3.1:}
+  \code{CVSS:\allowbreak{}3.\allowbreak{}1/\allowbreak{}AV:\allowbreak{}N/\allowbreak{}AC:\allowbreak{}L/\allowbreak{}PR:\allowbreak{}N/\allowbreak{}UI:\allowbreak{}R/\allowbreak{}S:\allowbreak{}C/\allowbreak{}C:\allowbreak{}L/\allowbreak{}I:\allowbreak{}L/\allowbreak{}A:\allowbreak{}N}
+  = \textbf{6.1}
+\item
+  \textbf{OWASP 2021:} A05 Security Misconfiguration · \textbf{CWE-942}
+\item
+  \textbf{PoC:}
+  \code{poc/\allowbreak{}b03-{}\allowbreak{}cors.\allowbreak{}sh vulnerable}.
+  Evidencia:
+  \code{evidence/\allowbreak{}B03-{}\allowbreak{}vulnerable.\allowbreak{}txt}
+  / \code{-{}\allowbreak{}fixed.\allowbreak{}txt}.
+\item
+  \textbf{Remediación:} lista blanca de orígenes y sin reflejar
+  \code{Origin} con credenciales en
+  \code{src/\allowbreak{}main.\allowbreak{}ts:\allowbreak{}29-{}\allowbreak{}32}.
+\end{itemize}
+
+\section{3. Superficie de ataque}\label{3-superficie-de-ataque}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Método & Endpoint & Autenticación & Fallo(s) & Estado \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GET & \code{/\allowbreak{}api/\allowbreak{}health} & No & --- & OK \\
+POST & \code{/\allowbreak{}api/\allowbreak{}auth/\allowbreak{}login} &
+No & V07, V08, V10 & Vuln. \\
+POST &
+\code{/\allowbreak{}api/\allowbreak{}auth/\allowbreak{}candidate-{}\allowbreak{}login}
+& No & --- & OK \\
+GET & \code{/\allowbreak{}api/\allowbreak{}me} & Bearer JWT & V02 &
+Vuln. \\
+GET &
+\code{/\allowbreak{}api/\allowbreak{}candidates/\allowbreak{}search} &
+No & V01 & Vuln. \\
+POST & \code{/\allowbreak{}api/\allowbreak{}candidates} & No & V05, V08
+& Vuln. \\
+GET &
+\code{/\allowbreak{}api/\allowbreak{}candidates/\allowbreak{}:\allowbreak{}id/\allowbreak{}card}
+& No & B01 & Vuln. \\
+GET &
+\code{/\allowbreak{}api/\allowbreak{}admin/\allowbreak{}candidates} &
+Bearer + admin & V05 (destino) & Vuln. \\
+PATCH &
+\code{/\allowbreak{}api/\allowbreak{}admin/\allowbreak{}candidates/\allowbreak{}:\allowbreak{}id}
+& Bearer + admin & V05 (destino) & Vuln. \\
+GET &
+\code{/\allowbreak{}api/\allowbreak{}applications/\allowbreak{}:\allowbreak{}id}
+& Bearer JWT & V09 & Vuln. \\
+POST & \code{/\allowbreak{}api/\allowbreak{}cv/\allowbreak{}import} & No
+& V04 & Vuln. \\
+GET & \code{/\allowbreak{}api/\allowbreak{}files} & No & V06 & Vuln. \\
+GET & \code{/\allowbreak{}api/\allowbreak{}fetch} & No & V03 & Vuln. \\
+GET & \code{/\allowbreak{}api/\allowbreak{}go} & No & B02 & Vuln. \\
+(todos) & cabecera CORS & --- & B03 & Vuln. \\
+\end{longtable}
+}
+
+"Estado" indica el modo \code{vulnerable} (:4000). En el modo
+\code{fixed} (:4001) todos quedan corregidos y el flujo legítimo sigue
+funcionando (ver
+\code{evidence/\allowbreak{}00-{}\allowbreak{}run-{}\allowbreak{}all.\allowbreak{}txt}).
+
+\section{4. Notas sobre CVSS}\label{4-notas-sobre-cvss}
+
+Las puntuaciones las calcula
+\code{app/\allowbreak{}scripts/\allowbreak{}compute-{}\allowbreak{}cvss.\allowbreak{}mjs}
+con la fórmula oficial v3.1. Se puntúa \textbf{lo observado en el
+laboratorio}, no el número de referencia del enunciado; cuando difieren,
+se explica por qué (no se ajusta el vector para "cuadrar"):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{V03 (9.8 vs 8.8 ref.):}
+  \code{/\allowbreak{}api/\allowbreak{}fetch} responde sin autenticación
+  → \code{PR:\allowbreak{}N}. La referencia asume la función ya
+  autenticada (\code{PR:\allowbreak{}L}).
+\item
+  \textbf{V05 (9.1 vs 8.1 ref.):} el registro
+  \code{POST /\allowbreak{}api/\allowbreak{}candidates} es público
+  (\code{PR:\allowbreak{}N}); la referencia 8.1 asume una cuenta previa
+  (\code{PR:\allowbreak{}L}). El resto del vector coincide: la escalada
+  se demuestra de extremo a extremo (lectura de PII ajena,
+  \code{C:\allowbreak{}H}, y modificación de fichas,
+  \code{I:\allowbreak{}H}).
+\item
+  \textbf{V10 (9.1 vs 9.0 ref.):} se evalúa alcance sin cambio y sin
+  impacto en disponibilidad; con esos valores la fórmula da 9.1
+  (diferencia de 0.1 por criterio de alcance/redondeo).
+\end{itemize}
+
+Las demás coinciden con la referencia.
+\end{document}

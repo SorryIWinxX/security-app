@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique,Scale=0.78]
+\usepackage{polyglossia}
+\setdefaultlanguage{spanish}
+\usepackage{amsmath,amssymb,textcomp,newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1B2A41}
+\definecolor{critical}{HTML}{A61B1B}
+\definecolor{high}{HTML}{B45309}
+\definecolor{medium}{HTML}{7A6200}
+\definecolor{codebg}{HTML}{F3F5F8}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{CodeBlock}{Verbatim}{breaklines,breakanywhere,fontsize=\small,frame=leftline,framerule=1.5pt,rulecolor=\color{ink},framesep=8pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.4em}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{}{0pt}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{}{0pt}{}
+\setcounter{secnumdepth}{0}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Reporte VAPT}\rhead{\small Laboratorio vulnerable}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\usepackage[hidelinks,pdftitle={Reporte VAPT: laboratorio vulnerable},pdflang=es]{hyperref}
+\begin{document}
+\thispagestyle{empty}
+{\Huge\bfseries\color{ink} Reporte VAPT\par}
+\vspace{4pt}{\Large Laboratorio vulnerable (recruiting API)\par}
+\vspace{10pt}{\color{ink}\hrule height 1.5pt}\vspace{10pt}
+$body$
+\end{document}
