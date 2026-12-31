@@ -3,3 +3,15 @@ intento de login {"email":"p***@example.com","password":"***","ip":"********91"}
 
 ### sanitize() con texto libre y nationalId
 {"nota":"escribir a a***@example.com o al ********67","nationalId":"********56","ok":"texto normal"}
+
+### labLog() con PII en el mensaje, en los cinco niveles
+log: contacto a***@example.com cedula ********56 {"telefono":"********67"}
+log: solo mensaje, a***@example.com
+info: contacto a***@example.com cedula ********56 {"telefono":"********67"}
+info: solo mensaje, a***@example.com
+warn: contacto a***@example.com cedula ********56 {"telefono":"********67"}
+warn: solo mensaje, a***@example.com
+error: contacto a***@example.com cedula ********56 {"telefono":"********67"}
+error: solo mensaje, a***@example.com
+debug: contacto a***@example.com cedula ********56 {"telefono":"********67"}
+debug: solo mensaje, a***@example.com

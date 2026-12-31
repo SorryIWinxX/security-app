@@ -188,8 +188,9 @@ en claro en logs.
   Evidencia: `evidence/V08-vulnerable.txt` (correo y contraseña en claro) y `evidence/V08-fixed.txt` (enmascarados).
 - **Impacto C/I/A:** C alta (PII y secretos en logs). **Ley 1581:** tratamiento sin finalidad
   legítima y sin medidas de seguridad (art. 4 b y g); afecta a datos de candidatos.
-- **Remediación:** sanitizador central `sanitize()` aplicado a **todos** los niveles de log en
-  `src/common/logger.ts` (`labLog`). Enmascara de dos formas: (1) por **nombre de clave**
+- **Remediación:** sanitizador central `sanitize()` aplicado al **mensaje y a los datos** en
+  **todos** los niveles de log (log, info, warn, error, debug) en `src/common/logger.ts`
+  (`labLog`). Enmascara de dos formas: (1) por **nombre de clave**
   (password, email, token, national_id/`nationalId`, teléfono, cédula) y (2) por **patrón dentro
   de texto libre** —correo, teléfono, cédula/NIT y JWT incrustados en un mensaje—, que es el
   caso que antes se escapaba. Prueba: V08 en `flaws.test.mjs`.

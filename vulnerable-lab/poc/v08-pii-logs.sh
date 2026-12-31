@@ -24,5 +24,15 @@ else
   record "sanitize() con texto libre y nationalId" "$FREE"
   echo "$FREE" | grep -q 'ana.ruiz@\|3001234567\|1090123456' && fail "PII en texto libre sin enmascarar"
   echo "$FREE" | grep -q '"ok":"texto normal"' || fail "el sanitizador altera texto sin PII"
+  # labLog completo, en los cinco niveles: PII en el mensaje y en los datos (stdout y stderr).
+  LEVELS="$(docker compose -f "$COMPOSE" exec -T "$SVC" node -e '
+    const { labLog } = require("/app/dist/common/logger.js");
+    for (const level of ["log", "info", "warn", "error", "debug"]) {
+      labLog(level, level + ": contacto ana.ruiz@example.com cedula 1090123456", { telefono: "3001234567" });
+      labLog(level, level + ": solo mensaje, ana.ruiz@example.com");
+    }' 2>&1)"
+  record "labLog() con PII en el mensaje, en los cinco niveles" "$LEVELS"
+  [ "$(echo "$LEVELS" | grep -c 'a\*\*\*@example.com')" = 10 ] || fail "faltan lineas saneadas en algun nivel"
+  echo "$LEVELS" | grep -q 'ana.ruiz@\|3001234567\|1090123456' && fail "PII en claro en el mensaje de log"
   echo "$LAST" | grep -q '"password":"\*\*\*"' && pass "logs saneados (contrasena y correo enmascarados)" || fail "no se aplico el sanitizador"
 fi
