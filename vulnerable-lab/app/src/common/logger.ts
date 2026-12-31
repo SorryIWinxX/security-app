@@ -20,6 +20,8 @@ import { isFixed } from '../lab-mode';
 // Claves sensibles, SIEMPRE en minuscula: la busqueda es `has(key.toLowerCase())`.
 const SENSITIVE_KEYS = new Set([
   'password',
+  'password_hash',
+  'login_email',
   'contrasena',
   'pass',
   'token',

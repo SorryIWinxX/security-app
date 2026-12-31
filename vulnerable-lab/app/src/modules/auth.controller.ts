@@ -14,6 +14,7 @@ import { sign } from '../common/jwt';
 import { currentUser } from '../common/auth';
 import { jwtSecret, HARDCODED_ADMIN_PASSWORD } from '../common/secrets';
 import { labLog } from '../common/logger';
+import { verifyPassword } from '../common/password';
 
 interface LoginBody {
   email?: string;
@@ -83,6 +84,47 @@ export class AuthController {
     }
     if (!user) return null;
     return user.password === password ? user : null;
+  }
+
+  /**
+   * POST /auth/candidate-login -> token para un candidato con cuenta.
+   * El JWT lleva `role:'candidate'` SIEMPRE; `access_level` nunca viaja en el
+   * token, se consulta en la BD al autorizar (ver AdminController). Asi la unica
+   * via de escalada es el mass assignment de V05, no el contenido del token.
+   * En modo fixed aplica el mismo control de intentos que /auth/login.
+   */
+  @Post('auth/candidate-login')
+  async candidateLogin(@Body() body: LoginBody, @Req() req: Request) {
+    const email = body.email;
+    const password = body.password;
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      throw new HttpException('email y password son obligatorios.', HttpStatus.BAD_REQUEST);
+    }
+
+    labLog('info', 'intento de login candidato', { email, password, ip: req.ip });
+
+    if (isFixed()) {
+      const key = `cand:${req.ip}:${email}`;
+      if (rateLimited(key)) {
+        throw new HttpException(
+          'Demasiados intentos. Espere un minuto.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+    }
+
+    const rows = await query<any>(
+      'SELECT id, login_email, password_hash FROM candidates WHERE login_email = :email',
+      { email },
+    );
+    const cand = rows[0];
+    if (!cand || !verifyPassword(password, cand.password_hash)) {
+      throw new HttpException('Credenciales invalidas.', HttpStatus.UNAUTHORIZED);
+    }
+    if (isFixed()) attempts.delete(`cand:${req.ip}:${email}`);
+
+    const token = sign({ sub: cand.id, role: 'candidate', email: cand.login_email }, jwtSecret());
+    return { token, user: { id: cand.id, email: cand.login_email, access_level: 'candidate' } };
   }
 
   /** GET /me -> identidad derivada del JWT. Sirve para probar V02. */
