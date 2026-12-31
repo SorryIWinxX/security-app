@@ -2,6 +2,10 @@
 
 Prueba DevSecOps para el escenario FleetSec, sobre una copia de `recruiter-app` (NestJS, MySQL y React).
 
+## Video de sustentación
+
+[Ver en YouTube](https://youtu.be/OJlBM0yo8MA)
+
 ## Estado
 
 - [x] Base: app, secretos fuera del código, hooks y ADRs
