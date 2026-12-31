@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   // 127.0.0.1 via el publish de docker-compose. En local, exporte HOST=127.0.0.1.
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen(port, host);
-  labLog('log', `laboratorio en modo ${mode} escuchando en ${host}:${port}`);
+  labLog('log', `laboratorio en modo ${mode} escuchando en el puerto ${port}`);
 }
 
 void main();

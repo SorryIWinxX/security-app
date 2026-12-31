@@ -1,5 +1,5 @@
-### POST /api/candidates {name, access_level:admin}
-{"id":"31c7a652-a8bc-4a93-a641-9b827fb25425","access_level":"candidate"}
+### registro atacante (access_level pedido=admin)
+HTTP 201 -> access_level=candidate
 
-### POST /api/candidates legitimo
-{"id":"b065b7e5-8391-4664-b0bf-0209fc111f4e","access_level":"candidate"}
+### defensa
+registro=candidate | login OK | GET 403 | PATCH 403 | sin token 401 | admin 200

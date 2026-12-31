@@ -1,13 +1,14 @@
 # Reporte VAPT — Laboratorio vulnerable (recruiting API)
 
-- Fecha: 2026-12-28 · Responsable: SorryIWinxX
+- Fecha: 2026-12-28 · Actualizado: 2026-12-31 · Responsable: SorryIWinxX
 - Alcance: `vulnerable-lab/` (API NestJS + MySQL), modo `vulnerable` (127.0.0.1:4000) vs
   `fixed` (127.0.0.1:4001). Datos ficticios. Todo en localhost.
 - CVSS v3.1 calculado con la fórmula oficial de FIRST por `app/scripts/compute-cvss.mjs`
   (evidencia: `evidence/00-cvss-computed.txt`). Verificación de explotación y corrección:
   `evidence/00-run-all.txt` (26/26) y `app/test/flaws.test.mjs` (26 pruebas).
-- SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST con **reglas Semgrep propias** del
-  stack queda pendiente: se entregará con el pipeline (fase 01).
+- SCA/escaneo de imagen: `evidence/00-trivy.txt`. El SAST corre en el pipeline con cuatro
+  **reglas Semgrep propias** (`ci/semgrep/nestjs.yaml`) y comprueba que detecta la inyección SQL
+  de este laboratorio.
 
 ---
 
@@ -45,6 +46,7 @@ en claro en logs.
 | V03 | SSRF                          | 9.8          | Crítica   |
 | V02 | JWT alg:none                  | 9.1          | Crítica   |
 | V10 | Credencial hardcodeada        | 9.1          | Crítica   |
+| V05 | Mass assignment               | 9.1          | Crítica   |
 | V04 | XXE                           | 8.6          | Alta      |
 | V06 | Path traversal                | 7.5          | Alta      |
 | V07 | Login sin rate limit          | 7.5          | Alta      |
@@ -53,7 +55,6 @@ en claro en logs.
 | B02 | Open redirect                 | 6.1          | Media     |
 | B03 | CORS mal configurado          | 6.1          | Media     |
 | B01 | Stored XSS                    | 5.4          | Media     |
-| V05 | Mass assignment               | 5.3          | Media     |
 
 ---
 
@@ -77,7 +78,7 @@ en claro en logs.
   escribir), A alta (DROP/DELETE). **Ley 1581:** expone datos personales de candidatos y
   credenciales; viola el principio de seguridad (art. 4 g).
 - **Remediación:** consulta parametrizada con placeholder en
-  `src/modules/candidates.controller.ts:28`. Prueba: V01 en `app/test/flaws.test.mjs`.
+  `src/modules/candidates.controller.ts:35`. Prueba: V01 en `app/test/flaws.test.mjs`.
 
 ### V02 · JWT alg:none / clave vacía
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N` = **9.1** (coincide con 9.1 ref.)
@@ -128,28 +129,33 @@ en claro en logs.
   todo DOCTYPE/ENTITY en `src/modules/cv.controller.ts:29` y `:37`. Prueba: V04 en `flaws.test.mjs`.
 
 ### V05 · Mass assignment
-- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N` = **5.3** (ref. 8.1).
-  **Diferencia explicada:** dos ajustes frente a la referencia. (1) El endpoint `POST
-  /api/candidates` responde **sin autenticación** → `PR:N`. (2) El impacto se puntúa por lo
-  **demostrado**: el atacante escribe un campo privilegiado (`access_level`) sin autorización
-  (integridad baja, `I:L`), pero en este laboratorio ese campo **no gobierna ninguna
-  autorización**, así que no hay escalada efectiva ni acceso a datos (`C:N`). En un sistema
-  donde `access_level` decidiera permisos, el impacto subiría hacia la referencia 8.1. Se
-  reporta lo observado, no el potencial.
+- **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N` = **9.1** (ref. 8.1).
+  **Diferencia explicada:** el registro `POST /api/candidates` es **público** (`PR:N`),
+  mientras que la referencia asume una cuenta previa (`PR:L`, de ahí 8.1). Con registro abierto
+  la fórmula da 9.1. El impacto se puntúa por la **cadena completa demostrada** (ver PoC), no
+  por el potencial.
 - **OWASP 2021:** A08 Software and Data Integrity Failures · **CWE-915**
-- **PoC:** `poc/v05-mass-assignment.sh vulnerable`
+- **PoC:** `poc/v05-mass-assignment.sh vulnerable` — demuestra la escalada de extremo a extremo:
   ```bash
+  # 1) registro público pidiendo rol admin via asignación masiva
   curl -s -X POST http://127.0.0.1:4000/api/candidates -H 'Content-Type: application/json' \
-    -d '{"name":"Mallory","access_level":"admin"}'
+    -d '{"name":"Mallory","email":"mallory@evil.test","password":"...","access_level":"admin"}'
+  # -> {"access_level":"admin"}  (un candidato de control, sin ese campo, recibe luego 403)
+  # 2) iniciar sesión como ese candidato y usar la zona de administración
+  #    GET  /api/admin/candidates        -> 200 + lee la PII (cédula, correo) de TODOS
+  #    PATCH /api/admin/candidates/:id    -> 200, modifica la ficha de otra persona
   ```
-  Evidencia: `evidence/V05-vulnerable.txt` (`access_level:"admin"`) y `evidence/V05-fixed.txt` (`candidate`).
-- **Impacto C/I/A:** integridad baja — escritura de un atributo privilegiado sin autorización.
-  No se demuestra escalada ni lectura de datos porque `access_level` no se consume en ninguna
-  decisión de acceso del laboratorio. **Ley 1581:** en un sistema donde ese campo gobernara
-  permisos, habilitaría acceso indebido a datos personales; aquí el riesgo es de integridad del
-  dato almacenado.
+  La autorización de `/api/admin/*` lee el rol vigente en la BD (`candidates.access_level`),
+  no el del token; por eso la única vía de entrada es el campo escrito en el registro.
+  Evidencia: `evidence/V05-vulnerable.txt` (control 403, admin 200, PII leída, PATCH 200) y
+  `evidence/V05-fixed.txt` (queda `candidate`, 403 en GET y PATCH, 401 sin token, admin legítimo 200).
+- **Impacto C/I/A:** confidencialidad alta (`C:H`, lectura de datos personales de todos los
+  candidatos) e integridad alta (`I:H`, modificación de fichas ajenas); sin impacto en
+  disponibilidad. **Ley 1581:** acceso y alteración no autorizados de datos personales
+  (cédula, correo, teléfono) — vulnera los principios de seguridad y acceso restringido.
 - **Remediación:** lista blanca de campos; `access_level` se fuerza a `'candidate'` en
-  `src/modules/candidates.controller.ts:53`. Prueba: V05 en `flaws.test.mjs`.
+  `src/modules/candidates.controller.ts`. La cuenta (`login_email`, `password_hash`) se deriva
+  solo de `password`, nunca de claves crudas del cuerpo. Prueba: V05 en `flaws.test.mjs`.
 
 ### V06 · Path traversal
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` = **7.5** (coincide con 7.5 ref.)
@@ -174,7 +180,7 @@ en claro en logs.
 - **Impacto C/I/A:** C alta (toma de cuentas por fuerza bruta). **Ley 1581:** acceso indebido a
   datos personales tras comprometer una cuenta.
 - **Remediación:** límite de 5 intentos fallidos por IP+correo en 60 s (HTTP 429) y reset al
-  acertar, en `src/modules/auth.controller.ts:28`, `:57`, `:69`. Prueba: V07 en `flaws.test.mjs`.
+  acertar, en `src/modules/auth.controller.ts:27`, `:58`, `:70`. Prueba: V07 en `flaws.test.mjs`.
 
 ### V08 · Datos personales en logs
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` = **7.5** (coincide con 7.5 ref.)
@@ -183,8 +189,9 @@ en claro en logs.
   Evidencia: `evidence/V08-vulnerable.txt` (correo y contraseña en claro) y `evidence/V08-fixed.txt` (enmascarados).
 - **Impacto C/I/A:** C alta (PII y secretos en logs). **Ley 1581:** tratamiento sin finalidad
   legítima y sin medidas de seguridad (art. 4 b y g); afecta a datos de candidatos.
-- **Remediación:** sanitizador central `sanitize()` aplicado a **todos** los niveles de log en
-  `src/common/logger.ts` (`labLog`). Enmascara de dos formas: (1) por **nombre de clave**
+- **Remediación:** sanitizador central `sanitize()` aplicado al **mensaje y a los datos** en
+  **todos** los niveles de log (log, info, warn, error, debug) en `src/common/logger.ts`
+  (`labLog`). Enmascara de dos formas: (1) por **nombre de clave**
   (password, email, token, national_id/`nationalId`, teléfono, cédula) y (2) por **patrón dentro
   de texto libre** —correo, teléfono, cédula/NIT y JWT incrustados en un mensaje—, que es el
   caso que antes se escapaba. Prueba: V08 en `flaws.test.mjs`.
@@ -216,7 +223,7 @@ en claro en logs.
 - **Impacto C/I/A:** C e I altas (control total como admin). **Ley 1581:** acceso administrativo
   a todos los datos personales.
 - **Remediación:** el secreto de firma se lee del entorno (`JWT_SECRET`) y se ignora la puerta
-  trasera en modo fixed: `src/common/secrets.ts:24-25` y `src/modules/auth.controller.ts:81`.
+  trasera en modo fixed: `src/common/secrets.ts:25-26` y `src/modules/auth.controller.ts:82`.
   Marcado con `gitleaks:allow` (motivo/fecha/owner). Prueba: V10 en `flaws.test.mjs`.
 
 ### B01 (bonus) · Stored XSS
@@ -224,7 +231,7 @@ en claro en logs.
 - **OWASP 2021:** A03 Injection · **CWE-79**
 - **PoC:** `poc/b01-stored-xss.sh vulnerable`. Evidencia: `evidence/B01-vulnerable.txt` / `-fixed.txt`.
 - **Remediación:** se escapa el HTML del `summary`/`name` al renderizar la card en
-  `src/modules/candidates.controller.ts:89-90` (`escapeHtml`, `:95`).
+  `src/modules/candidates.controller.ts:141-142` (`escapeHtml`, `:147`).
 
 ### B02 (bonus) · Open redirect
 - **CVSS v3.1:** `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N` = **6.1**
@@ -248,10 +255,13 @@ en claro en logs.
 |--------|----------------------------------|---------------|---------------|--------|
 | GET    | `/api/health`                    | No            | —             | OK     |
 | POST   | `/api/auth/login`                | No            | V07, V08, V10 | Vuln.  |
+| POST   | `/api/auth/candidate-login`      | No            | —             | OK     |
 | GET    | `/api/me`                        | Bearer JWT    | V02           | Vuln.  |
 | GET    | `/api/candidates/search`         | No            | V01           | Vuln.  |
 | POST   | `/api/candidates`                | No            | V05, V08      | Vuln.  |
 | GET    | `/api/candidates/:id/card`       | No            | B01           | Vuln.  |
+| GET    | `/api/admin/candidates`          | Bearer + admin| V05 (destino) | Vuln.  |
+| PATCH  | `/api/admin/candidates/:id`      | Bearer + admin| V05 (destino) | Vuln.  |
 | GET    | `/api/applications/:id`          | Bearer JWT    | V09           | Vuln.  |
 | POST   | `/api/cv/import`                 | No            | V04           | Vuln.  |
 | GET    | `/api/files`                     | No            | V06           | Vuln.  |
@@ -272,9 +282,9 @@ difieren, se explica por qué (no se ajusta el vector para "cuadrar"):
 
 - **V03 (9.8 vs 8.8 ref.):** `/api/fetch` responde sin autenticación → `PR:N`. La referencia
   asume la función ya autenticada (`PR:L`).
-- **V05 (5.3 vs 8.1 ref.):** `POST /api/candidates` responde sin autenticación (`PR:N`) y el
-  impacto demostrado es solo de integridad (`I:L`), porque `access_level` no gobierna ninguna
-  autorización en el lab (`C:N`). La referencia asume que ese campo concede privilegios.
+- **V05 (9.1 vs 8.1 ref.):** el registro `POST /api/candidates` es público (`PR:N`); la
+  referencia 8.1 asume una cuenta previa (`PR:L`). El resto del vector coincide: la escalada se
+  demuestra de extremo a extremo (lectura de PII ajena, `C:H`, y modificación de fichas, `I:H`).
 - **V10 (9.1 vs 9.0 ref.):** se evalúa alcance sin cambio y sin impacto en disponibilidad;
   con esos valores la fórmula da 9.1 (diferencia de 0.1 por criterio de alcance/redondeo).
 

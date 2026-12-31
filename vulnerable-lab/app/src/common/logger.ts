@@ -20,6 +20,8 @@ import { isFixed } from '../lab-mode';
 // Claves sensibles, SIEMPRE en minuscula: la busqueda es `has(key.toLowerCase())`.
 const SENSITIVE_KEYS = new Set([
   'password',
+  'password_hash',
+  'login_email',
   'contrasena',
   'pass',
   'token',
@@ -96,7 +98,9 @@ export function sanitize(value: unknown, keyHint = ''): unknown {
 type Level = 'log' | 'info' | 'warn' | 'error' | 'debug';
 
 export function labLog(level: Level, message: string, meta?: unknown): void {
+  // Se sanean los datos Y el texto del mensaje: ambos pueden llevar PII.
+  const text = isFixed() ? sanitize(message) : message;
   const payload = isFixed() ? sanitize(meta) : meta;
-  if (meta === undefined) console[level](message);
-  else console[level](message, JSON.stringify(payload));
+  if (meta === undefined) console[level](text);
+  else console[level](text, JSON.stringify(payload));
 }

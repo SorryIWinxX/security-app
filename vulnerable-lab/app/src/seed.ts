@@ -30,7 +30,12 @@ async function main(): Promise<void> {
       role VARCHAR(255) NULL,
       summary TEXT NULL,
       access_level VARCHAR(32) NOT NULL DEFAULT 'candidate',
-      owner_recruiter_id VARCHAR(36) NULL
+      owner_recruiter_id VARCHAR(36) NULL,
+      -- Cuenta opcional del candidato (solo cuando se registra con contrasena).
+      -- login_email es UNIQUE pero NULLable: MySQL permite varios NULL, asi que
+      -- los candidatos sin cuenta no chocan entre si.
+      login_email VARCHAR(255) NULL UNIQUE,
+      password_hash VARCHAR(255) NULL
     )`);
 
   await pool.query(`
